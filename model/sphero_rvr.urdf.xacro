@@ -1,0 +1,163 @@
+<?xml version="1.0"?>
+<robot name="Sphero_RVR+" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:include filename="materials.urdf"/>
+
+  <xacro:property name="robotname" value="Sphero_RVR+" />
+  <xacro:property name="mesh_dir" value="meshes" />
+
+  <xacro:property name="M_PI" value="3.1415926535897931" />
+  <xacro:property name="velocity_scale_factor" value="1.0"/>
+  <xacro:property name="mm_to_m" value="0.001"/>
+  <xacro:property name="mm2_to_m2" value="0.001"/>
+  <xacro:property name="gr_to_Kg" value="0.001"/>
+  <xacro:property name="negligible_mass" value="${200*gr_to_Kg}"/>
+
+  <!-- The base fixed to its parent. -->
+  <!-- <joint name="${robotname}_base_joint" type="fixed">
+    <origin xyz="0.0 0.0 0.0"/>
+    <parent link="base_footprint"/>
+    <child link="${robotname}_base_link"/>
+  </joint> -->
+
+  <link name="${robotname}_base_link">
+    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
+            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
+    />
+    <visual>
+      <origin xyz="-0.017 -0.101 0.017" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Base.stl" scale="0.001 0.001 0.001" />
+      </geometry>
+      <material name="SpheroRVR/White"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.04" rpy="0 0 0"/>
+      <geometry>
+        <box size="0.2 0.13 0.06"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <!-- Left Front/Rear Wheel -->
+  <joint name="${robotname}_wheel_fl_joint" type="fixed">
+    <origin xyz="0.059 0.09 0.03" rpy="0 90 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="30" velocity="1.0" />
+    <safety_controller k_velocity="10" k_position="15"  />
+    <dynamics friction="1.0" damping="1.0"/>
+    <parent link="${robotname}_base_link"/>
+    <child link="${robotname}_wheel_fl_link"/>
+  </joint>
+
+  <joint name="${robotname}_wheel_rl_joint" type="fixed">
+    <origin xyz="-0.059 0.09 0.03" rpy="0 0 0"/>
+    <mimic joint="${robotname}_wheel_fl_joint" multiplier="1" offset="0" /> 
+    <axis xyz="0 1 0"/>
+    <limit effort="30" velocity="1.0" />
+    <safety_controller k_velocity="10" k_position="15"  />
+    <dynamics friction="1.0" damping="1.0"/>
+    <parent link="${robotname}_base_link"/>
+    <child link="${robotname}_wheel_rl_link"/>
+  </joint>
+
+  <link name="${robotname}_wheel_fl_link">
+    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
+            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
+    />
+    <visual>
+      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_L.stl" scale="0.001 0.001 0.001" /> 
+      </geometry>
+      <material name="SpheroRVR/White"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.03"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="${robotname}_wheel_rl_link">
+    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
+            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
+    />
+    <visual>
+      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
+      <geometry>
+        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_L.stl" scale="0.001 0.001 0.001" /> 
+      </geometry>
+      <material name="SpheroRVR/White"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.03"/>
+      </geometry>
+    </collision>
+  </link>
+
+
+  <!-- Right Front/Rear Wheel -->
+  <joint name="${robotname}_wheel_fr_joint" type="fixed">
+    <origin xyz="0.059 -0.09 0.03" rpy="0 90 0"/>
+    <axis xyz="0 1 0"/>
+    <limit effort="30" velocity="1.0" />
+    <safety_controller k_velocity="10" k_position="15"  />
+    <dynamics friction="1.0" damping="1.0"/>
+    <parent link="${robotname}_base_link"/>
+    <child link="${robotname}_wheel_fr_link"/>
+  </joint>
+
+  <joint name="${robotname}_wheel_rr_joint" type="fixed">
+    <origin xyz="-0.059 -0.09 0.03" rpy="0 0 0"/>
+    <mimic joint="${robotname}_wheel_fr_joint" multiplier="1" offset="0" /> 
+    <axis xyz="0 1 0"/>
+    <limit effort="30" velocity="1.0" />
+    <safety_controller k_velocity="10" k_position="15"  />
+    <dynamics friction="1.0" damping="1.0"/>
+    <parent link="${robotname}_base_link"/>
+    <child link="${robotname}_wheel_rr_link"/>
+  </joint>
+
+  <link name="${robotname}_wheel_fr_link">
+    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
+            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
+    />
+    <visual>
+      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
+      <geometry>
+          <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_R.stl" scale="0.001 0.001 0.001" /> 
+      </geometry>
+      <material name="SpheroRVR/White"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.03"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="${robotname}_wheel_rr_link">
+    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
+            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
+    />
+    <visual>
+      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
+      <geometry>
+          <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_R.stl" scale="0.001 0.001 0.001" /> 
+      </geometry>
+      <material name="SpheroRVR/White"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
+      <geometry>
+        <cylinder radius="0.033" length="0.03"/>
+      </geometry>
+    </collision>
+  </link>
+
+</robot>
