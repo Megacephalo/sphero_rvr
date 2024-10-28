@@ -24,7 +24,6 @@ def generate_launch_description():
             parameters=[{'robot_description': Command(['xacro ', xacro_file_path])}],
             arguments=[xacro_file_path]
         ),
-        # Joint State Publisher GUI Node
         Node(
             package='joint_state_publisher',
             executable='joint_state_publisher',
