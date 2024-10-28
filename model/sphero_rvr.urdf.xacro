@@ -13,12 +13,20 @@
   <xacro:property name="gr_to_Kg" value="0.001"/>
   <xacro:property name="negligible_mass" value="${200*gr_to_Kg}"/>
 
-  <!-- The base fixed to its parent. -->
-  <!-- <joint name="${robotname}_base_joint" type="fixed">
-    <origin xyz="0.0 0.0 0.0"/>
-    <parent link="base_footprint"/>
-    <child link="${robotname}_base_link"/>
-  </joint> -->
+  <!-- Unitree L1 LiDAR -->
+  <xacro:arg name="l1_origin_x" default="0.0" />
+  <xacro:arg name="l1_origin_y" default="0.0" />
+  <xacro:arg name="l1_origin_z" default="0.0" />
+
+  <!-- ZED 2i parameters -->
+  <xacro:arg name="camera_name"   default="zed2i" />
+  <xacro:arg name="camera_model"  default="zed2i" />
+  <xacro:arg name="use_zed_localization" default="false" />
+  <xacro:arg name="custom_baseline"  default="0.0" />
+  <xacro:arg name="enable_gnss"   default="false" />
+  <xacro:arg name="joint_x" default="0.1"/>
+  <xacro:arg name="joint_y" default="0.0"/>
+  <xacro:arg name="joint_z" default="0.2"/>
 
   <link name="${robotname}_base_link">
     <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
@@ -164,41 +172,55 @@
   <link
     name="unilidar">
     <inertial>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
-      <mass
-        value="0.001" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="0.001" />
       <inertia
-        ixx="9.6e-06"
-        ixy="0"
-        ixz="0"
-        iyy="9.6e-06"
-        iyz="0"
-        izz="9.6e-06" />
+        ixx="9.6e-06" ixy="0" ixz="0"
+        iyy="9.6e-06" iyz="0" izz="9.6e-06" />
     </inertial>
     <collision>
-      <origin
-        xyz="0 0 0"
-        rpy="0 0 0" />
+      <origin xyz="0 0 0" rpy="0 0 0" />
       <geometry>
         <sphere radius="0.047" />
       </geometry>
     </collision>
   </link>
-  <joint
-    name="unilidar_joint"
-    type="fixed" dont_collapse="true">
-    <origin
-      xyz="0.008 0 0.30"
-      rpy="0 0 0" />
-    <parent
-      link="${robotname}_base_link" />
-    <child
-      link="unilidar" />
-    <axis
-      xyz="0 0 0" />
+  <joint name="unilidar_joint" type="fixed" dont_collapse="true">
+    <origin xyz="0.008 0 0.30" rpy="0 0 0" />
+    <parent link="${robotname}_base_link" />
+    <child link="unilidar" />
+    <axis xyz="$(arg l1_origin_x) $(arg l1_origin_y) $(arg l1_origin_z)" />
   </joint>
+
+  <!-- ZED2i -->
+  <xacro:include filename="$(find zed_wrapper)/urdf/zed_macro.urdf.xacro" />
+  <xacro:zed_camera name="$(arg camera_name)" model="$(arg camera_model)" custom_baseline="$(arg custom_baseline)" enable_gnss="$(arg enable_gnss)">
+	    <origin xyz="0.1 0.0 0.0" rpy="0 0 0"/>
+  </xacro:zed_camera>
+
+  <!-- Add a joint to connect the ZED Camera to the robot -->
+  <xacro:if value="$(arg use_zed_localization)">
+    <!-- ZED Localization -> The reference link is '$(arg camera_name)_camera_link' and 'base_link' is a child -->
+    <joint name="$(arg camera_name)_joint" type="fixed">
+      <parent link="$(arg camera_name)_camera_link"/>
+      <child link="${robotname}_base_link"/>
+      <origin
+        xyz="$(arg joint_x) $(arg joint_y) $(arg joint_z)"
+        rpy="0 0 0"
+      />
+    </joint>
+  </xacro:if>
+  <xacro:unless value="$(arg use_zed_localization)">
+    <!-- NO ZED Localization -> '$(arg camera_name)_camera_link' is a child of 'base_link' -->
+    <joint name="$(arg camera_name)_joint" type="fixed">
+      <parent link="${robotname}_base_link"/>
+      <child link="$(arg camera_name)_camera_link"/>
+      <origin
+        xyz="$(arg joint_x) $(arg joint_y) $(arg joint_z)"
+        rpy="0 0 0"
+      />
+    </joint>
+  </xacro:unless>
 
 
 
