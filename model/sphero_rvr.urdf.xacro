@@ -173,7 +173,7 @@
   <joint name="unilidar_joint" type="fixed" dont_collapse="true">
     <origin xyz="$(arg l1_origin_x) $(arg l1_origin_y) $(arg l1_origin_z)" rpy="0 0 0" />
     <parent link="${robotname}_base_link" />
-    <child link="unilidar" />
+    <child link="unilidar_lidar" />
   </joint>
 
   <!-- ZED2i -->

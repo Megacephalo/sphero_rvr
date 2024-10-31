@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
 
-<link name="unilidar">
+<link name="unilidar_lidar">
     <visual>
         <geometry>
             <mesh filename="package://sphero_rvr_description/meshes/unilidar_l1_mesh.stl" scale="0.001 0.001 0.001"/>
