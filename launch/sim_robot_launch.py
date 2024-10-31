@@ -10,6 +10,7 @@ def generate_launch_description():
     pkg_path = FindPackageShare('sphero_rvr_description').find('sphero_rvr_description')
     urdf_dir: Path = Path(pkg_path) / 'model'
     xacro_file_path = str( urdf_dir / 'sphero_rvr.urdf.xacro' )
+    rviz_config_path = str( Path(pkg_path) / 'launch' / 'single_robot_test_view.rviz' )
 
     assert Path(xacro_file_path).exists(), f'URDF file not found at {xacro_file_path}'
     assert Path(xacro_file_path).is_file(), f'URDF file {xacro_file_path} is NOT a file'
@@ -34,6 +35,6 @@ def generate_launch_description():
             executable='rviz2',
             name='rviz2',
             output='screen',
-            arguments=['-d', '']
+            arguments=['-d', rviz_config_path]
         )
     ])
