@@ -1,7 +1,7 @@
 <?xml version="1.0"?>
 <robot name="Sphero_RVR+" xmlns:xacro="http://ros.org/wiki/xacro">
 
-  <xacro:include filename="materials.urdf"/>
+  <xacro:include filename="$(find sphero_rvr_description)/model/materials.urdf"/>
 
   <xacro:property name="robotname" value="Sphero_RVR+" />
   <xacro:property name="mesh_dir" value="meshes" />
@@ -16,7 +16,7 @@
   <!-- Unitree L1 LiDAR -->
   <xacro:arg name="l1_origin_x" default="0.0" />
   <xacro:arg name="l1_origin_y" default="0.0" />
-  <xacro:arg name="l1_origin_z" default="0.0" />
+  <xacro:arg name="l1_origin_z" default="0.2" />
 
   <!-- ZED 2i parameters -->
   <xacro:arg name="camera_name"   default="zed2i" />
@@ -26,7 +26,7 @@
   <xacro:arg name="enable_gnss"   default="false" />
   <xacro:arg name="joint_x" default="0.1"/>
   <xacro:arg name="joint_y" default="0.0"/>
-  <xacro:arg name="joint_z" default="0.2"/>
+  <xacro:arg name="joint_z" default="0.1"/>
 
   <link name="${robotname}_base_link">
     <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
@@ -169,27 +169,11 @@
   </link>
 
   <!-- L1 LiDAR -->
-  <link
-    name="unilidar">
-    <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <mass value="0.001" />
-      <inertia
-        ixx="9.6e-06" ixy="0" ixz="0"
-        iyy="9.6e-06" iyz="0" izz="9.6e-06" />
-    </inertial>
-    <collision>
-      <origin xyz="0 0 0" rpy="0 0 0" />
-      <geometry>
-        <sphere radius="0.047" />
-      </geometry>
-    </collision>
-  </link>
+  <xacro:include filename="$(find sphero_rvr_description)/model/unilidar_l1.urdf.xacro" />
   <joint name="unilidar_joint" type="fixed" dont_collapse="true">
-    <origin xyz="0.008 0 0.30" rpy="0 0 0" />
+    <origin xyz="$(arg l1_origin_x) $(arg l1_origin_y) $(arg l1_origin_z)" rpy="0 0 0" />
     <parent link="${robotname}_base_link" />
     <child link="unilidar" />
-    <axis xyz="$(arg l1_origin_x) $(arg l1_origin_y) $(arg l1_origin_z)" />
   </joint>
 
   <!-- ZED2i -->
