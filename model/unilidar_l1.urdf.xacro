@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+<link name="unilidar">
+    <visual>
+        <geometry>
+            <mesh filename="package://sphero_rvr_description/meshes/unilidar_l1_mesh.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="SpheroRVR/DarkGrey"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </visual>
+    <collision>
+        <geometry>
+            <mesh filename="package://sphero_rvr_description/meshes/unilidar_l1_mesh.stl" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+    </collision>
+    <inertial>
+        <mass value="0.5"/>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
+    </inertial>
+</link>
+</robot>
