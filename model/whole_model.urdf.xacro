@@ -1,0 +1,41 @@
+<?xml version="1.0"?>
+<robot name="Rover_with_sensor" xmlns:xacro="http://ros.org/wiki/xacro">
+
+<!-- include Unitree L1 LiDAR model -->
+<xacro:include filename="$(find unitree_lidar_description)/model/unilidar_l1.urdf.xacro" />
+
+<!-- include StereoLabs ZED 2i model -->
+<xacro:include filename="$(find zed2i_ros2_description)/model/zed2i_urdf.xacro" />
+
+<!-- include Sphero RVR+ model -->
+<xacro:include filename="$(find sphero_rvr_description)/model/sphero_rvr.urdf.xacro" />
+
+<xacro:property name="robotname" value="Sphero_RVR+" />
+
+<!-- Unitree L1 LiDAR parameters -->
+<xacro:arg name="l1_origin_x" default="0.0" />
+<xacro:arg name="l1_origin_y" default="0.0" />
+<xacro:arg name="l1_origin_z" default="0.2" />
+
+<!-- ZED 2i parameters -->
+<xacro:arg name="camera_name"   default="zed2i" />
+<xacro:arg name="joint_x" default="0.1"/>
+<xacro:arg name="joint_y" default="0.0"/>
+<xacro:arg name="joint_z" default="0.15"/>
+
+
+<!-- base_link -> LIDAR -->
+<joint name="unilidar_joint" type="fixed" dont_collapse="true">
+    <origin xyz="$(arg l1_origin_x) $(arg l1_origin_y) $(arg l1_origin_z)" rpy="0 0 0" />
+    <parent link="${robotname}_base_link" />
+    <child link="unilidar_lidar" />
+</joint>
+
+<!-- base_link -> ZED 2i -->
+<joint name="zed_2i_joint" type="fixed" dont_collapse="true">
+    <origin xyz="$(arg joint_x) $(arg joint_y) $(arg joint_z)" rpy="0 0 0" />
+    <parent link="${robotname}_base_link" />
+    <child link="$(arg camera_name)_camera_link" />
+</joint>
+
+</robot>
