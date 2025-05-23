@@ -10,18 +10,34 @@
     <!-- include Sphero RVR+ model -->
     <xacro:include filename="$(find sphero_rvr_description)/model/sphero_rvr.urdf.xacro" />
 
+    <!-- Robot housing -->
+    <xacro:include filename="$(find sphero_rvr_description)/model/housing.urdf.xacro" />
+
     <xacro:property name="robotname" value="Sphero_RVR+" />
 
     <!-- Unitree L1 LiDAR parameters -->
     <xacro:arg name="l1_origin_x" default="0.0" />
-    <xacro:arg name="l1_origin_y" default="0.0" />
-    <xacro:arg name="l1_origin_z" default="0.2" />
+    <xacro:arg name="l1_origin_y" default="-0.015" />
+    <xacro:arg name="l1_origin_z" default="0.173" />
 
     <!-- ZED 2i parameters -->
     <xacro:arg name="camera_name"   default="zed2i" />
-    <xacro:arg name="joint_x" default="0.1"/>
+    <xacro:arg name="joint_x" default="0.08"/>
     <xacro:arg name="joint_y" default="0.0"/>
-    <xacro:arg name="joint_z" default="0.15"/>
+    <xacro:arg name="joint_z" default="0.142"/>
+
+    <!-- Housing position -->
+    <xacro:arg name="housing_origin_x" default="-0.01" />
+    <xacro:arg name="housing_origin_y" default="0.0" />
+    <xacro:arg name="housing_origin_z" default="0.06" />
+
+    <!-- Housing to hold the dev kit and sensors -->
+    <joint name="housing_joint" type="fixed">
+        <origin xyz="$(arg housing_origin_x) $(arg housing_origin_y) $(arg housing_origin_z)" rpy="0 0 0" />
+        <parent link="${robotname}_base_link" />
+        <child link="${robotname}_housing_link" />
+    </joint>
+    
 
 
     <!-- base_link -> LIDAR -->
