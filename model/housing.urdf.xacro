@@ -1,0 +1,26 @@
+<?xml version="1.0"?>
+<robot name="Sphero_RVR_Housing" xmlns:xacro="http://ros.org/wiki/xacro">
+
+<xacro:property name="robotname" value="Sphero_RVR+" />
+<xacro:property name="materials" value="package://sphero_rvr_description/model/materials.urdf" />
+
+<link name="${robotname}_housing_link">
+        <visual>
+            <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+            <geometry>
+                <mesh filename="package://sphero_rvr_description/meshes/housing.stl" scale="0.001 0.001 0.001"/>
+            </geometry>
+            <material name="SpheroRVR/DarkOliveGreen"/>
+        </visual>
+        <collision>
+            <origin xyz="0.0 0.0 0.0" rpy="0 0 0"/>
+            <geometry>
+                <box size="0.2 0.2 0.1"/>
+            </geometry>
+        </collision>
+        <inertia ixx="0.0001" ixy="0.0" ixz="0.0"
+                 iyy="0.0001" iyz="0.0" izz="0.0001"
+        />
+    </link>
+
+</robot>
