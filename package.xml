@@ -17,5 +17,8 @@
 
   <export>
     <build_type>ament_cmake</build_type>
+    <gazebo_ros gazebo_model_path="${prefix}/../" /> <!-- mesh files -->
+    <gazebo_ros gazebo_media_path="${prefix}/share/${PROJECT_NAME}/meshes" />
+    <sdf_path>${prefix}/share/${PROJECT_NAME}/</sdf_path>
   </export>
 </package>
