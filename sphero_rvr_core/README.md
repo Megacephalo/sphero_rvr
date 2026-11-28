@@ -4,7 +4,7 @@
 
 ROS-free C++17 library implementing the Sphero API v2 protocol, a POSIX serial transport and an RVR client (drive, streaming, notifications). It has no ROS runtime dependency so it can grow into a full C++ port of the Sphero RVR SDK.
 
-> **Status:** scaffold only. See [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md).
+> **Status:** protocol, serial transport and RVR client implemented and unit-tested. See [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md).
 
 ## Prerequisites
 
@@ -18,7 +18,17 @@ cd ~/ros2_ws && colcon build --packages-up-to sphero_rvr_core
 
 ## Running
 
-Not available yet.
+A library, not an executable. Typical use:
+
+```cpp
+sphero_rvr_core::PosixSerialTransport transport({"/dev/ttyTHS1", 115200});
+sphero_rvr_core::SteadyClock clock;
+sphero_rvr_core::RvrClient rvr(transport, clock);
+if (rvr.connect().ok()) {            // wake, command timeout, streaming
+  rvr.drive_tank_si(0.1F, 0.1F);     // m/s per track — the robot moves
+  auto snap = rvr.snapshot();        // latest encoder ticks, IMU, faults
+}
+```
 
 ## Running the tests
 

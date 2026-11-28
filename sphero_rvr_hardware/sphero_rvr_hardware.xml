@@ -1,0 +1,7 @@
+<library path="sphero_rvr_hardware">
+  <class name="sphero_rvr_hardware/RvrSystemHardware"
+         type="sphero_rvr_hardware::RvrSystemHardware"
+         base_class_type="hardware_interface::SystemInterface">
+    <description>ros2_control system interface for the Sphero RVR / RVR+ (encoder odometry, tank drive, IMU).</description>
+  </class>
+</library>

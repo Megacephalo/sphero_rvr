@@ -4,7 +4,7 @@
 
 `ros2_control` 的 `SystemInterface` 外掛（`sphero_rvr_hardware/RvrSystemHardware`），透過 `sphero_rvr_core` 驅動 RVR 履帶，並回報由編碼器計數換算的輪子位置與速度，以及 IMU 狀態。
 
-> **狀態：** 目前僅有骨架。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
+> **狀態：** 已實作並通過單元測試；實機驗證尚待完成。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
 
 ## 先決條件
 
@@ -18,7 +18,27 @@ cd ~/ros2_ws && colcon build --packages-up-to sphero_rvr_hardware
 
 ## 執行
 
-尚未提供。
+此外掛由 `controller_manager` 依機器人描述中的 `<ros2_control>` 區塊載入（請見
+`sphero_rvr_description`，`hardware:=real`）。硬體參數：
+
+| 參數 | 預設值 | 說明 |
+|---|---|---|
+| `ticks_per_revolution` | —（必填） | 每圈輪子的編碼器計數（於 `wheel_radius` 0.033 時實測為 1610.6） |
+| `wheel_radius` | —（必填） | 公尺；只有與 `ticks_per_revolution` 的比值有意義 |
+| `port` | `/dev/ttyTHS1` | 序列埠裝置 |
+| `baud_rate` | `115200` | |
+| `stream_period_ms` | `33` | 請求值；韌體實際約每 40.8 ms 傳送一次 |
+| `command_timeout_ms` | `250` | 指令中斷時韌體會自動停止馬達 |
+| `max_wheel_speed` | `1.5` | m/s 上限 |
+| `stale_data_timeout_ms` | `200` | 編碼器資料超過此時間未更新時 `read()` 失敗 |
+| `imu_yaw_offset` | `-1.5708` | 弧度，RVR IMU 軸（x 向右、y 向前）轉換到 base 座標系的旋轉角 |
+
+兩個關節都需要 `<param name="side">left|right</param>`、`velocity` 指令介面，以及
+`position`/`velocity` 狀態介面。可選的 `<sensor>` 會輸出 `orientation.{x,y,z,w}`、
+`angular_velocity.{x,y,z}`（rad/s）與 `linear_acceleration.{x,y,z}`（m/s²）。馬達故障、序列埠錯誤或
+編碼器資料過期時，`read()` 會回傳 `ERROR`。
+
+**外掛啟用且控制器下達速度指令時，機器人會移動。**
 
 ## 執行測試
 

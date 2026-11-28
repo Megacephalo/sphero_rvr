@@ -4,7 +4,7 @@
 
 不依賴 ROS 的 C++17 函式庫，實作 Sphero API v2 通訊協定、POSIX 序列傳輸層，以及 RVR 用戶端（驅動、感測資料串流、通知）。由於不依賴任何 ROS 執行期套件，日後可擴充為完整的 Sphero RVR SDK C++ 移植版本。
 
-> **狀態：** 目前僅有骨架。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
+> **狀態：** 通訊協定、序列傳輸層與 RVR 用戶端已實作並通過單元測試。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
 
 ## 先決條件
 
@@ -18,7 +18,17 @@ cd ~/ros2_ws && colcon build --packages-up-to sphero_rvr_core
 
 ## 執行
 
-尚未提供。
+這是函式庫而非執行檔。典型用法：
+
+```cpp
+sphero_rvr_core::PosixSerialTransport transport({"/dev/ttyTHS1", 115200});
+sphero_rvr_core::SteadyClock clock;
+sphero_rvr_core::RvrClient rvr(transport, clock);
+if (rvr.connect().ok()) {            // 喚醒、設定指令逾時、開始串流
+  rvr.drive_tank_si(0.1F, 0.1F);     // 每側履帶 m/s —— 機器人會移動
+  auto snap = rvr.snapshot();        // 最新的編碼器計數、IMU、故障狀態
+}
+```
 
 ## 執行測試
 

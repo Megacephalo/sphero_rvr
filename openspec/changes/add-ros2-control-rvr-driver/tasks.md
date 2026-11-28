@@ -56,15 +56,15 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 6. Hardware plugin (`sphero_rvr_hardware`, spec `rvr-hardware-interface`)
 
-- [ ] 6.1 Client factory injection and fake client for tests
-- [ ] 6.2 Parameter parsing, defaults and errors for missing/out-of-range values
-- [ ] 6.3 Joint/sensor validation (`side` parameter, exactly two joints) and exported interfaces
-- [ ] 6.4 Lifecycle: configure (connect / not-responding), activate (latch origin), deactivate (stop), cleanup/shutdown
-- [ ] 6.5 `read()`: position and velocity from ticks using host receive time; no new sample case
-- [ ] 6.6 `write()`: rad/s → m/s, non-finite → 0
-- [ ] 6.7 Stale data, I/O error and motor fault → `ERROR`; stall logged only
-- [ ] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
-- [ ] 6.9 pluginlib export and load test
+- [x] 6.1 Client factory injection and fake client for tests
+- [x] 6.2 Parameter parsing, defaults and errors for missing/out-of-range values
+- [x] 6.3 Joint/sensor validation (`side` parameter, exactly two joints) and exported interfaces
+- [x] 6.4 Lifecycle: configure (connect / not-responding), activate (latch origin), deactivate (stop), cleanup/shutdown
+- [x] 6.5 `read()`: position and velocity from ticks using host receive time; no new sample case
+- [x] 6.6 `write()`: rad/s → m/s, non-finite → 0
+- [x] 6.7 Stale data, I/O error and motor fault → `ERROR`; stall logged only
+- [x] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
+- [x] 6.9 pluginlib export and load test
 
 ## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
 
