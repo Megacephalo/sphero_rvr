@@ -6,7 +6,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 - [ ] 1.1 Import `sphero_rvr_description` into `sphero_rvr/` with history (`git subtree`) and move the standalone checkout out of `ros2_ws/src`
 - [ ] 1.2 Scaffold `sphero_rvr_core` (ament_cmake, C++17, gtest/gmock wired, no ROS runtime deps, bilingual README)
-- [ ] 1.3 Scaffold `sphero_rvr_hardware` (ament_cmake, pluginlib export stub, gtest wired, bilingual README)
+- [ ] 1.3 Scaffold `sphero_rvr_hardware` (ament_cmake, ros2_control/pluginlib dependencies, gtest wired, bilingual README; plugin export deferred to 6.9)
 - [ ] 1.4 Scaffold `sphero_rvr_bringup` (ament_cmake, `config/`, `launch/`, `tools/`, launch_testing wired, bilingual README)
 - [ ] 1.5 Add repository root README (English + Traditional Chinese) and a `colcon build`/`colcon test` smoke check that passes on an empty test suite
 
