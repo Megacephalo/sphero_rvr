@@ -31,11 +31,6 @@ def test_yaw_unwrap_accumulates_across_the_180_degree_boundary():
     assert analysis.unwrap_degrees([170.0, -170.0, -10.0, 170.0])[-1] == pytest.approx(530.0)
 
 
-def test_pairing_skew_is_time_since_latest_core_time():
-    skews = analysis.pairing_skew(encoder_times=[1.00, 1.05], core_times=[0.99, 1.04, 1.06])
-    assert skews == pytest.approx([0.01, 0.01])
-
-
 def _notify(token, words):
     payload = bytes([token]) + b''.join(struct.pack('>I', w & 0xFFFFFFFF) for w in words)
     return p.encode(p.Packet(flags=p.Flag.HAS_TARGET, target=0x01, did=0x18, cid=0x3D, seq=0,
@@ -95,11 +90,14 @@ def test_record_session_configures_streams_and_writes_samples(tmp_path):
     cids = [(did, cid) for did, cid, _ in robot.requests]
     assert (0x13, 0x0D) in cids                       # wake
     assert (0x18, 0x39) in cids and (0x18, 0x3A) in cids  # configure + start
+    configured_tokens = {payload[0] for did, cid, payload in robot.requests
+                         if (did, cid) == (0x18, 0x39)}
+    assert configured_tokens == {1, 2}  # CoreTime (slot 3) is constant zero on this firmware
     assert cids[-2:] == [(0x18, 0x3B), (0x18, 0x3C)]  # stop + clear
     rows = list(csv.DictReader(out.open()))
     assert [int(r['left']) for r in rows] == [10, 20, 30, 40, 50]
     assert [int(r['right']) for r in rows] == [-10, -20, -30, -40, -50]
-    assert rows[0]['core_time_ms'] != ''
+    assert 'core_time_ms' not in rows[0]
     assert summary['samples'] == 5
 
 

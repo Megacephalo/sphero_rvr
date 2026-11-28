@@ -69,12 +69,6 @@ def test_truncated_notification_returns_none():
     assert layout.decode(pkt) is None
 
 
-def test_core_time_is_reconstructed_from_two_words():
-    layout = streams.Layout({3: [streams.CORE_TIME]})
-    pkt = p.Packet(flags=0, did=0x18, cid=0x3D, seq=0, payload=bytes.fromhex('030000000100000010'))
-    assert layout.decode(pkt) == {'CoreTime': {'ms': 4294967312}}
-
-
 @pytest.mark.parametrize('old,new,delta', [
     (2147483600, -2147483596, 100),
     (-2147483596, 2147483600, -100),
@@ -94,10 +88,9 @@ def test_interval_statistics():
 def test_recorder_writes_header_and_rows(tmp_path):
     out = tmp_path / 'log.csv'
     with recorder.CsvRecorder(out) as rec:
-        rec.write(host_time=1.5, core_time_ms=1000, left=10, right=-3, decode_errors=0)
+        rec.write(host_time=1.5, left=10, right=-3, decode_errors=0)
     rows = list(csv.DictReader(out.open()))
-    assert rows == [{'host_time': '1.5', 'core_time_ms': '1000', 'left': '10',
-                     'right': '-3', 'decode_errors': '0'}]
+    assert rows == [{'host_time': '1.5', 'left': '10', 'right': '-3', 'decode_errors': '0'}]
 
 
 def test_tool_never_imports_the_sphero_sdk():

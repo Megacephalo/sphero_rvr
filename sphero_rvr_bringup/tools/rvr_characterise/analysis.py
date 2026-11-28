@@ -1,6 +1,5 @@
 """Calibration maths for wheel odometry parameters."""
 
-import bisect
 import math
 from typing import List, Sequence
 
@@ -32,13 +31,3 @@ def unwrap_degrees(angles: Sequence[float]) -> List[float]:
                 offset += 360.0
         out.append(a + offset)
     return out
-
-
-def pairing_skew(encoder_times: Sequence[float], core_times: Sequence[float]) -> List[float]:
-    """For each encoder sample, the age of the latest CoreTime sample received at or before it."""
-    skews = []
-    for t in encoder_times:
-        i = bisect.bisect_right(core_times, t) - 1
-        if i >= 0:
-            skews.append(t - core_times[i])
-    return skews

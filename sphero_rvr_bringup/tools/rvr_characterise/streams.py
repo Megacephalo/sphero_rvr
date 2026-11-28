@@ -1,4 +1,4 @@
-"""Decoding of streaming-service notifications (Encoders and CoreTime)."""
+"""Decoding of streaming-service notifications."""
 
 from dataclasses import dataclass
 import struct
@@ -25,7 +25,6 @@ class Service:
 
 
 ENCODERS = Service('Encoders', 0x000B, ('left', 'right'))
-CORE_TIME = Service('CoreTime', 0x0009, ('upper', 'lower'))
 IMU = Service('IMU', 0x0001, ('pitch', 'roll', 'yaw'),
               ranges=((-180.0, 180.0), (-90.0, 90.0), (-180.0, 180.0)))
 LOCATOR = Service('Locator', 0x0006, ('x', 'y'), ranges=((-16000.0, 16000.0),) * 2)
@@ -53,8 +52,6 @@ class Layout:
 
 
 def _interpret(svc: Service, raw) -> dict:
-    if svc is CORE_TIME:
-        return {'ms': (raw[0] << 32) | raw[1]}
     if svc.ranges:
         return {name: lo + (v / 0xFFFFFFFF) * (hi - lo)
                 for name, v, (lo, hi) in zip(svc.fields, raw, svc.ranges)}

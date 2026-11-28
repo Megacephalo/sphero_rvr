@@ -3,14 +3,16 @@
 import time
 from typing import Callable, Optional, Tuple
 
-from . import analysis, commands as c, stats, streams
+from . import commands as c, stats, streams
 from .link import Link
 from .protocol import error_name
 from .recorder import CsvRecorder
 
 DriveProfile = Callable[[float], Optional[Tuple[float, float]]]
-SESSION_FIELDS = ('host_time', 'core_time_ms', 'left', 'right', 'loc_x', 'loc_y', 'yaw',
-                  'decode_errors')
+SESSION_FIELDS = ('host_time', 'left', 'right', 'loc_x', 'loc_y', 'yaw', 'decode_errors')
+# CoreTime is not streamed: on the tested RVR+ firmware it is a single constant-zero word, and
+# configuring it lowers the delivered stream rate (see doc/characterisation.md).
+SLOTS = ((1, [streams.IMU]), (2, [streams.LOCATOR, streams.ENCODERS]))
 
 
 class CommandRejected(RuntimeError):
@@ -26,11 +28,7 @@ class Session:
         self._clock = clock
         self._addr = addr
         self._command_period = command_period
-        self._layout = streams.Layout({
-            1: [streams.IMU],
-            2: [streams.LOCATOR, streams.ENCODERS],
-            3: [streams.CORE_TIME],
-        })
+        self._layout = streams.Layout(dict(SLOTS))
 
     def _ok(self, build):
         resp = self._link.request(build)
@@ -42,8 +40,8 @@ class Session:
     def record(self, duration: float, period_ms: int, csv_path,
                drive: Optional[DriveProfile] = None, command_timeout_ms: int = 250) -> dict:
         a = self._addr
-        latest = {'core': None, 'loc': (None, None), 'yaw': None}
-        enc_times, core_times = [], []
+        latest = {'loc': (None, None), 'yaw': None}
+        enc_times = []
         decode_errors = [0]
 
         with CsvRecorder(csv_path, fields=SESSION_FIELDS) as rec:
@@ -55,9 +53,6 @@ class Session:
                 if sample is None:
                     decode_errors[0] += 1
                     return
-                if 'CoreTime' in sample:
-                    latest['core'] = sample['CoreTime']['ms']
-                    core_times.append(now)
                 if 'IMU' in sample:
                     latest['yaw'] = sample['IMU']['yaw']
                 if 'Locator' in sample:
@@ -65,17 +60,14 @@ class Session:
                 if 'Encoders' in sample:
                     enc_times.append(now)
                     enc = sample['Encoders']
-                    rec.write(host_time=f'{now:.6f}', core_time_ms=latest['core'],
-                              left=enc['left'], right=enc['right'],
+                    rec.write(host_time=f'{now:.6f}', left=enc['left'], right=enc['right'],
                               loc_x=latest['loc'][0], loc_y=latest['loc'][1],
                               yaw=latest['yaw'], decode_errors=decode_errors[0])
 
             self._link.on_notification = on_notification
             self._ok(lambda s: c.wake(s, a))
             self._ok(lambda s: c.set_command_timeout(command_timeout_ms, s, a))
-            for token, services in ((1, [streams.IMU]),
-                                    (2, [streams.LOCATOR, streams.ENCODERS]),
-                                    (3, [streams.CORE_TIME])):
+            for token, services in SLOTS:
                 self._ok(lambda s, t=token, sv=services: c.configure_streaming(t, sv, s, a))
             self._ok(lambda s: c.start_streaming(period_ms, s, a))
             try:
@@ -94,9 +86,7 @@ class Session:
                 self._ok(lambda s: c.clear_streaming(s, a))
 
         gaps = stats.intervals(enc_times)
-        skew = analysis.pairing_skew(enc_times, core_times)
         return {'samples': len(enc_times), 'interval': gaps,
-                'pairing_skew_max': max(skew) if skew else None,
                 'decode_errors': decode_errors[0],
                 'checksum_errors': self._link.decoder.checksum_errors,
                 'framing_errors': self._link.decoder.framing_errors}

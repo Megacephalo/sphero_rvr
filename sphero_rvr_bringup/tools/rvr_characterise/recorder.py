@@ -2,7 +2,7 @@
 
 import csv
 
-FIELDS = ('host_time', 'core_time_ms', 'left', 'right', 'decode_errors')
+FIELDS = ('host_time', 'left', 'right', 'decode_errors')
 
 
 class CsvRecorder:
