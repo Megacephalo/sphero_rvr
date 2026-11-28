@@ -6,6 +6,12 @@
   <gazebo>
     <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
       <parameters>$(arg controllers_file)</parameters>
+      <!-- Same topic names as the real robot (see sphero_rvr_bringup/launch/rvr.launch.py). -->
+      <ros>
+        <remapping>/diff_drive_controller/cmd_vel_unstamped:=/cmd_vel</remapping>
+        <remapping>/diff_drive_controller/odom:=/odom</remapping>
+        <remapping>/imu_sensor_broadcaster/imu:=/imu/data</remapping>
+      </ros>
     </plugin>
   </gazebo>
 
