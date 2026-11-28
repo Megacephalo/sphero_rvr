@@ -116,3 +116,19 @@ TEST(RequestTrackerTest, AllSequencesInFlightIsAnError)
   ASSERT_FALSE(seq.ok());
   EXPECT_EQ(seq.error().code, ErrorCode::kOutOfRange);
 }
+
+TEST(RequestTrackerTest, FireAndForgetSlotFreesItselfOnResponseOrExpiry)
+{
+  FakeClock clock;
+  RequestTracker tracker;
+  auto a = tracker.begin(0x16, 0x32, clock.now() + milliseconds(250), true).value();
+  auto b = tracker.begin(0x16, 0x32, clock.now() + milliseconds(250), true).value();
+  EXPECT_EQ(tracker.pending(), 2U);
+  EXPECT_TRUE(tracker.complete(response(0x16, 0x32, a)));
+  EXPECT_EQ(tracker.pending(), 1U);
+  EXPECT_FALSE(tracker.take(a).has_value());
+  clock.advance(milliseconds(300));
+  tracker.expire(clock.now());
+  EXPECT_EQ(tracker.pending(), 0U);
+  EXPECT_FALSE(tracker.take(b).has_value());
+}

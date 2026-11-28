@@ -44,14 +44,14 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 5.2 `RequestTracker`: sequence allocation and wrap, `(did,cid,seq)` matching, device errors, timeouts
 - [x] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
 - [x] 5.4 `drive_tank_si` payload, clamping and NaN handling
-- [ ] 5.5 Command-timeout configuration on connect; stop on disconnect
-- [ ] 5.6 Streaming configuration (slot 1 Quaternion/Gyroscope/Accelerometer, slot 2 Encoders, 33 ms minimum, start/stop/clear, measured rate)
+- [x] 5.5 Command-timeout configuration on connect; stop on disconnect
+- [x] 5.6 Streaming configuration (slot 1 Quaternion/Gyroscope/Accelerometer, slot 2 Encoders, 33 ms minimum, start/stop/clear, measured rate)
 - [x] 5.7 Stream decoding: Encoders raw int32, scaled attributes, truncated notifications
 - [x] 5.8 Wrap-safe encoder deltas (forward and backward wrap)
-- [ ] 5.9 Host monotonic receive timestamps; CoreTime never configured
-- [ ] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
-- [ ] 5.11 Motor stall/fault notification enable and dispatch
-- [ ] 5.12 I/O thread and non-blocking snapshot
+- [x] 5.9 Host monotonic receive timestamps; CoreTime never configured
+- [x] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
+- [x] 5.11 Motor stall/fault notification enable and dispatch
+- [x] 5.12 I/O thread and non-blocking snapshot
 - [ ] 5.13 **[robot]** Opt-in hardware-in-the-loop smoke test: connect, stream encoders 5 s, drive 0.1 m/s for 1 s, stop
 
 ## 6. Hardware plugin (`sphero_rvr_hardware`, spec `rvr-hardware-interface`)

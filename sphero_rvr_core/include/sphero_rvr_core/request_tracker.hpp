@@ -19,7 +19,8 @@ class RequestTracker
 {
 public:
   /// Reserve a free sequence number (searching forward from the last one, wrapping at 255).
-  Result<uint8_t> begin(uint8_t did, uint8_t cid, TimePoint deadline);
+  /// A fire-and-forget slot frees itself on response or expiry and never yields an outcome.
+  Result<uint8_t> begin(uint8_t did, uint8_t cid, TimePoint deadline, bool fire_and_forget = false);
 
   /// Complete the matching pending request; returns false if none matches.
   bool complete(const protocol::Packet & response);
@@ -39,6 +40,7 @@ private:
   struct Slot
   {
     bool used = false;
+    bool discard = false;
     uint8_t did = 0;
     uint8_t cid = 0;
     TimePoint deadline;

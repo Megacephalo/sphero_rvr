@@ -22,6 +22,7 @@ set(CORE_SOURCES
   src/request_tracker.cpp
   src/commands.cpp
   src/streams.cpp
+  src/rvr_client.cpp
 )
 
 add_library(${PROJECT_NAME} ${CORE_SOURCES})
@@ -29,6 +30,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
 set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+find_package(Threads REQUIRED)
+target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads)
 
 install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME}
@@ -46,6 +49,7 @@ if(BUILD_TESTING)
     test/test_request_tracker.cpp
     test/test_commands.cpp
     test/test_streams.cpp
+    test/test_rvr_client.cpp
   )
   ament_add_gmock(test_${PROJECT_NAME} ${CORE_TESTS})
   target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME} util)

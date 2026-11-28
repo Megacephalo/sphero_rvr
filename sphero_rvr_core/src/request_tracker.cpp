@@ -17,13 +17,15 @@ std::string hex(uint8_t v)
 }
 }  // namespace
 
-Result<uint8_t> RequestTracker::begin(uint8_t did, uint8_t cid, TimePoint deadline)
+Result<uint8_t> RequestTracker::begin(
+  uint8_t did, uint8_t cid, TimePoint deadline,
+  bool fire_and_forget)
 {
   for (int i = 0; i < 256; ++i) {
     const auto seq = static_cast<uint8_t>(next_ + i);
     Slot & slot = slots_[seq];
     if (!slot.used) {
-      slot = Slot{true, did, cid, deadline, std::nullopt};
+      slot = Slot{true, fire_and_forget, did, cid, deadline, std::nullopt};
       next_ = static_cast<uint8_t>(seq + 1);
       return seq;
     }
@@ -35,6 +37,10 @@ bool RequestTracker::complete(const protocol::Packet & r)
 {
   Slot & slot = slots_[r.seq];
   if (!slot.used || slot.outcome || slot.did != r.did || slot.cid != r.cid) {return false;}
+  if (slot.discard) {
+    slot = Slot{};
+    return true;
+  }
   const uint8_t code = r.error.value_or(0);
   if (code != 0) {
     slot.outcome = Result<protocol::Packet>(make_error(
@@ -50,6 +56,10 @@ void RequestTracker::expire(TimePoint now)
 {
   for (Slot & slot : slots_) {
     if (slot.used && !slot.outcome && slot.deadline <= now) {
+      if (slot.discard) {
+        slot = Slot{};
+        continue;
+      }
       slot.outcome = Result<protocol::Packet>(make_error(
           ErrorCode::kTimeout, "no response to DID " + hex(slot.did) + " CID " + hex(slot.cid)));
     }
