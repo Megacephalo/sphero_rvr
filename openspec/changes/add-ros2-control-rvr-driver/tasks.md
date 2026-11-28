@@ -42,12 +42,12 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 - [x] 5.1 `Clock` interface and `FakeClock`; `Result<T, Error>` type
 - [x] 5.2 `RequestTracker`: sequence allocation and wrap, `(did,cid,seq)` matching, device errors, timeouts
-- [ ] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
-- [ ] 5.4 `drive_tank_si` payload, clamping and NaN handling
+- [x] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
+- [x] 5.4 `drive_tank_si` payload, clamping and NaN handling
 - [ ] 5.5 Command-timeout configuration on connect; stop on disconnect
 - [ ] 5.6 Streaming configuration (slot 1 Quaternion/Gyroscope/Accelerometer, slot 2 Encoders, 33 ms minimum, start/stop/clear, measured rate)
-- [ ] 5.7 Stream decoding: Encoders raw int32, scaled attributes, truncated notifications
-- [ ] 5.8 Wrap-safe encoder deltas (forward and backward wrap)
+- [x] 5.7 Stream decoding: Encoders raw int32, scaled attributes, truncated notifications
+- [x] 5.8 Wrap-safe encoder deltas (forward and backward wrap)
 - [ ] 5.9 Host monotonic receive timestamps; CoreTime never configured
 - [ ] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
 - [ ] 5.11 Motor stall/fault notification enable and dispatch
