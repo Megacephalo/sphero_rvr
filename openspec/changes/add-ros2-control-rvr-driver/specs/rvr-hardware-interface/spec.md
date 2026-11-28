@@ -64,15 +64,15 @@ accepting commands. `on_deactivate` SHALL send a zero-velocity command. `on_clea
 In `read()`, the plugin SHALL compute each joint's position as the accumulated wrap-safe tick
 delta since activation times `2π / ticks_per_revolution` (rad), and each joint's velocity as
 the tick delta between the two most recent encoder samples times `2π / ticks_per_revolution`,
-divided by the time between those samples — using robot `CoreTime` when available, otherwise
-host receive time. `read()` SHALL NOT block on serial I/O.
+divided by the host receive-time difference between those samples. `read()` SHALL NOT block
+on serial I/O.
 
 #### Scenario: Position from ticks
 - **WHEN** `ticks_per_revolution` is 1000 and the left encoder has advanced 2500 ticks since activation
 - **THEN** the left joint position state is 5π rad
 
 #### Scenario: Velocity from consecutive samples
-- **WHEN** two consecutive samples 33 ms apart (robot time) differ by 33 ticks with `ticks_per_revolution` 1000
+- **WHEN** two consecutive samples received 41 ms apart differ by 41 ticks with `ticks_per_revolution` 1000
 - **THEN** the joint velocity state is 2π rad/s
 
 #### Scenario: No new sample since last read

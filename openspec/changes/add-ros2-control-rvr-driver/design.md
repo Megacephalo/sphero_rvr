@@ -21,7 +21,8 @@
 ## Goals / Non-Goals
 
 **Goals:**
-- Wheel odometry computed from raw encoder ticks at ≥ 30 Hz with robot-side timestamps.
+- Wheel odometry computed from raw encoder ticks at the firmware's maximum stream rate
+  (24.5 Hz measured), host-timestamped.
 - A standard `ros2_control` interface (`/cmd_vel` in; `/odom`, `/joint_states`, `/imu/data` out)
   whose upper stack is identical for real hardware, mock, Gazebo and (later) Isaac Sim.
 - A ROS-free core library that can grow into a full C++ port of the Sphero SDK.
@@ -64,7 +65,7 @@
  RvrClient
    ├─ RequestTracker   (seq allocation, (did,cid,seq) matching, timeouts via injected Clock)
    ├─ Commands         (wake, drive_tank_si, set_command_timeout, streaming config, notify enable)
-   ├─ StreamDecoder    (slot layout → typed samples: Encoders, Imu, Gyro, Accel, Quat, CoreTime)
+   ├─ StreamDecoder    (slot layout → typed samples: Encoders, Gyro, Accel, Quat)
    └─ IoThread         (owns transport reads; publishes Snapshot; dispatches notifications)
 ```
 - `Clock` is injected (`now()`), so timeouts, keep-alive and staleness are tested
@@ -84,16 +85,16 @@
 - *Alternative*: a lock-free triple buffer. Deferred: the copy is tiny, and the mutex is
   uncontended in practice; it can be swapped later behind the same API.
 
-### D5. Odometry from raw ticks, wrap-safe, robot-timestamped
+### D5. Odometry from raw ticks, wrap-safe, host-timestamped
 - Ticks are interpreted as two's-complement int32; deltas are computed as
   `static_cast<int32_t>(static_cast<uint32_t>(new) - static_cast<uint32_t>(old))`.
 - Joint position = accumulated delta × 2π / `ticks_per_revolution`; velocity = latest delta
-  × 2π / tpr / Δt, where Δt comes from `CoreTime` (robot clock) when streamed, so serial jitter
-  does not appear as velocity noise. Host receive time is the fallback.
-- `CoreTime` is streamed in slot 3 alongside `Encoders` in slot 2 at the same period.
-  Because slots arrive in separate notifications, a sample is paired with the most recent
-  `CoreTime` received at or before it; the characterisation step measures whether this pairing
-  is tight enough (see Open Questions).
+  × 2π / tpr / Δt, where Δt is the host monotonic receive-time difference. Measured receive
+  jitter is ≈ ±0.5 ms on a ≈ 41 ms period (≈ 1 % velocity noise).
+- `CoreTime` is not used: the firmware streams a constant zero (see
+  `sphero_rvr_bringup/doc/characterisation.md`).
+- Streams: slot 1 = Quaternion, Gyroscope, Accelerometer; slot 2 = Encoders; requested at 33 ms,
+  delivered at 40.8 ms (the firmware quantises periods to ≈ 20.4 ms steps).
 - *Alternative*: use firmware `Locator`/`Velocity`. Rejected as the primary source because it
   is an opaque fused estimate with unknown latency; it may be exposed later for diagnostics.
 
@@ -156,12 +157,11 @@ frames are committed as fixtures under `sphero_rvr_core/test/fixtures/`.
 - [Unknown encoder resolution, sign and actual stream rate] → measured first (task group 1);
   `ticks_per_revolution` is a required parameter with no default, so an uncalibrated system
   fails loudly.
-- [Encoders and CoreTime arrive in different slot notifications] → pair by arrival order;
-  characterisation measures pairing skew; fall back to host time if skew exceeds a threshold.
-- [UART bandwidth at 115200 baud] → at 33 ms with Encoders + CoreTime + IMU + gyro + accel
-  + quaternion, payload is ≈ 3 notifications × ≤ 60 bytes ≈ 5.5 kB/s, under half the ≈ 11.5 kB/s
-  link budget, leaving room for 50 Hz drive commands (≈ 0.75 kB/s). Verified during
-  characterisation.
+- [No robot timestamps; host time includes serial and scheduling jitter] → measured ±0.5 ms;
+  acceptable for 41 ms samples. Velocity is computed over the true receive interval, not the
+  nominal period.
+- [Stream rate is lower than planned (24.5 Hz, not 30 Hz)] → adequate for a ≤ 1.5 m/s base;
+  the EKF fuses the 24.5 Hz IMU rates as well.
 - [Firmware differences between RVR and RVR+] → golden vectors and characterisation are
   recorded on this unit's firmware; firmware version is recorded in the validation report.
 - [Renaming frames breaks existing consumers (`whole_model`, ZED, SLAM configs)] →
@@ -188,12 +188,11 @@ frames are committed as fixtures under `sphero_rvr_core/test/fixtures/`.
 
 ## Open Questions
 
-- Q1. Ticks per wheel revolution, counter direction per side, and wrap behaviour — measured in
-  task group 1.
-- Q2. Does the firmware's control-system timeout (0x16/0x22) apply to tank-drive SI commands
-  as it does to RC drive? Verified on the robot in task group 1.
-- Q3. Skew between `Encoders` and `CoreTime` notifications at 33 ms; decides whether robot time
-  is used for velocity.
+- Q1. Resolved: both counters increase forward, signed int32, no sign flip; 7767.7 ticks/m
+  (firmware-referenced), i.e. 1610.6 ticks/rev at r = 0.033 m.
+- Q2. Resolved: yes — after one tank-drive SI command the robot stops ≈ 400 ms later
+  (250 ms timeout + deceleration).
+- Q3. Resolved: `CoreTime` is a constant zero; host receive time is used.
 - Q4. The current front-wheel joints use `rpy="0 90 0"` (radians), which looks like an intended
   90° rotation; the wheel-axis requirement forces this to be resolved.
 - Q5. Resolved with estimates: RVR ≈ 1 kg total (Sphero's published weight) split as base

@@ -13,12 +13,12 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 ## 2. Hardware characterisation (step 0)
 
 - [x] 2.1 Write the standalone Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise/`, stdlib + `pyserial` only, no Sphero SDK): pytest first for framing/escaping/checksum against the spec vectors, command payloads, notification decoding, CSV writer, jitter statistics, and a no-SDK-import check
-- [ ] 2.2 **[robot]** Record a stationary 10 s session at 33 ms: sample count, interval p50/p95/max, Encoders ↔ CoreTime skew (Q3)
-- [ ] 2.3 **[robot]** Direction and wrap check: forward/reverse 0.5 m legs; record per-side sign (Q1)
-- [ ] 2.4 **[robot]** Measure ticks per revolution (N marked revolutions per side) (Q1)
-- [ ] 2.5 **[robot]** Verify the firmware command timeout stops tank-drive SI commands (Q2)
-- [ ] 2.6 **[robot]** Capture raw serial traffic (ours and the robot's) for wake, tank drive, timeout config, streaming configure/start/stop and data notifications; keep only frames the robot accepted or emitted; commit them as golden fixtures under `sphero_rvr_core/test/fixtures/`
-- [ ] 2.7 Record findings in `sphero_rvr_bringup/doc/characterisation.md` and update design Open Questions
+- [x] 2.2 **[robot]** Record a stationary 10 s session at 33 ms: sample count, interval p50/p95/max; CoreTime usability (Q3)
+- [x] 2.3 **[robot]** Direction and wrap check: forward/reverse 0.5 m legs; record per-side sign (Q1)
+- [x] 2.4 **[robot]** Measure ticks per metre / revolution against firmware `Locator` over 3 out-and-back runs (Q1)
+- [x] 2.5 **[robot]** Verify the firmware command timeout stops tank-drive SI commands (Q2)
+- [x] 2.6 **[robot]** Capture raw serial traffic (ours and the robot's) for wake, tank drive, timeout config, streaming configure/start/stop and data notifications; keep only frames the robot accepted or emitted; commit them as golden fixtures under `sphero_rvr_core/test/fixtures/`
+- [x] 2.7 Record findings in `sphero_rvr_bringup/doc/characterisation.md` and update design Open Questions
 
 ## 3. Protocol (`sphero_rvr_core`, spec `rvr-serial-protocol`)
 
@@ -45,10 +45,10 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [ ] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
 - [ ] 5.4 `drive_tank_si` payload, clamping and NaN handling
 - [ ] 5.5 Command-timeout configuration on connect; stop on disconnect
-- [ ] 5.6 Streaming configuration (slot layout, 33 ms minimum, start/stop/clear)
+- [ ] 5.6 Streaming configuration (slot 1 Quaternion/Gyroscope/Accelerometer, slot 2 Encoders, 33 ms minimum, start/stop/clear, measured rate)
 - [ ] 5.7 Stream decoding: Encoders raw int32, scaled attributes, truncated notifications
 - [ ] 5.8 Wrap-safe encoder deltas (forward and backward wrap)
-- [ ] 5.9 CoreTime reconstruction and host/robot timestamps
+- [ ] 5.9 Host monotonic receive timestamps; CoreTime never configured
 - [ ] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
 - [ ] 5.11 Motor stall/fault notification enable and dispatch
 - [ ] 5.12 I/O thread and non-blocking snapshot
@@ -60,7 +60,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [ ] 6.2 Parameter parsing, defaults and errors for missing/out-of-range values
 - [ ] 6.3 Joint/sensor validation (`side` parameter, exactly two joints) and exported interfaces
 - [ ] 6.4 Lifecycle: configure (connect / not-responding), activate (latch origin), deactivate (stop), cleanup/shutdown
-- [ ] 6.5 `read()`: position and velocity from ticks using robot time with host-time fallback; no new sample case
+- [ ] 6.5 `read()`: position and velocity from ticks using host receive time; no new sample case
 - [ ] 6.6 `write()`: rad/s → m/s, non-finite → 0
 - [ ] 6.7 Stale data, I/O error and motor fault → `ERROR`; stall logged only
 - [ ] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
@@ -88,7 +88,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 9. Calibration and validation (spec `rvr-odometry-validation`)
 
-- [ ] 9.1 Calibration script computing tpr, wheel radius, wheel separation with trial statistics; pytest with recorded logs
+- [ ] 9.1 Calibration script computing tpr, wheel radius, wheel separation with trial statistics and the ground-contact check; pytest with recorded logs
 - [ ] 9.2 **[robot]** Run calibration and commit the calibration file
 - [ ] 9.3 **[robot]** Straight-line accuracy: 5 × 2 m runs, mean error ≤ 0.04 m
 - [ ] 9.4 **[robot]** Heading accuracy: 5 × 360° in-place turns, fused error ≤ 5°, wheel-only error recorded

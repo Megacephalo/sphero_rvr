@@ -13,8 +13,8 @@ upper stack can later run unchanged against a simulator (Gazebo today, Isaac Sim
 - Add `sphero_rvr_core`, a ROS-free C++17 library implementing the Sphero API v2 binary
   protocol (framing, byte-escaping, checksum, sequence matching, error codes), a serial
   transport, and an RVR client (wake/keep-awake, tank drive in SI units, command-timeout
-  configuration, sensor streaming of `Encoders`, IMU, gyroscope, accelerometer, quaternion and
-  `CoreTime`, motor stall/fault notifications).
+  configuration, sensor streaming of `Encoders`, gyroscope, accelerometer and quaternion,
+  motor stall/fault notifications).
 - Add `sphero_rvr_hardware`, a `ros2_control` `SystemInterface` plugin exposing left/right
   wheel velocity command interfaces, wheel position/velocity state interfaces computed from
   encoder ticks, and IMU state interfaces.
@@ -43,7 +43,7 @@ upper stack can later run unchanged against a simulator (Gazebo today, Isaac Sim
   reporting of I/O failure or disconnection.
 - `rvr-client`: request/response correlation with timeouts, wake and keep-awake, tank drive in
   SI units, control-system timeout, streaming-service configuration and decoding (including
-  32-bit encoder wrap-around and `CoreTime`), motor stall/fault notifications.
+  32-bit encoder wrap-around and host receive timestamps), motor stall/fault notifications.
 - `rvr-hardware-interface`: the `ros2_control` plugin — lifecycle, exported command/state
   interfaces, tick ↔ radian and m/s ↔ rad/s conversion, safe stop behaviour, stale-data
   detection, and parameters.

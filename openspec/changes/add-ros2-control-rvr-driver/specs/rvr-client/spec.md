@@ -91,9 +91,13 @@ token slot, a configure command (DID 0x18, CID 0x39) with payload `token` follow
 (DID 0x18, CID 0x3A) with the period in milliseconds (uint16). The period SHALL be rejected if
 below 33 ms. The client SHALL stop (0x3B) and clear (0x3C) streaming on disconnect.
 
-#### Scenario: Encoders and CoreTime enabled
-- **WHEN** streaming is configured with services `Encoders` (0x000B, 32-bit) and `CoreTime` (0x0009, 32-bit) on the ST processor at a 33 ms period
-- **THEN** configure packets for token slots 2 and 3 are sent to target 0x02 with those service triples, followed by a start packet with payload `00 21`
+#### Scenario: Encoders and IMU enabled
+- **WHEN** streaming is configured with `Quaternion` (0x0000), `Gyroscope` (0x0004) and `Accelerometer` (0x0002) in slot 1 and `Encoders` (0x000B) in slot 2, all 32-bit, at a 33 ms period
+- **THEN** configure packets with payloads `01 0000 02 0004 02 0002 02` and `02 000B 02` are sent to target 0x02, followed by a start packet with payload `00 21`
+
+#### Scenario: Delivered rate is reported
+- **WHEN** encoder samples have been received for at least 1 s
+- **THEN** the client reports the measured median sample interval (the firmware quantises the period to ≈ 20.4 ms steps; 33 ms requests deliver ≈ 40.8 ms)
 
 #### Scenario: Period below minimum
 - **WHEN** streaming is requested with a 20 ms period
@@ -134,18 +138,17 @@ signed delta.
 - **THEN** the right delta is -100 ticks
 
 ### Requirement: Sample timestamps
-Each streaming sample SHALL carry the host receive time (monotonic clock) and, when the
-`CoreTime` service is enabled, the robot core time in milliseconds reconstructed from its
-upper and lower 32-bit words. The client SHALL expose the estimated host–robot clock offset so
-that consumers can timestamp samples in robot time.
+Each streaming sample SHALL carry the host monotonic receive time, taken when its frame is
+decoded. The client SHALL NOT stream `CoreTime`: on the tested RVR+ firmware it is a single
+constant-zero word and enabling it lowers the delivered stream rate.
 
-#### Scenario: CoreTime reconstruction
-- **WHEN** a CoreTime sample carries upper = 0x00000001 and lower = 0x00000010
-- **THEN** the reconstructed core time is 4294967312 ms
+#### Scenario: Samples are host-timestamped
+- **WHEN** an encoder notification is decoded at fake-clock time 12.345 s
+- **THEN** the resulting sample carries receive time 12.345 s
 
-#### Scenario: Sample without CoreTime
-- **WHEN** CoreTime streaming is disabled
-- **THEN** samples carry only the host receive time and report robot time as unavailable
+#### Scenario: CoreTime is never configured
+- **WHEN** the client configures streaming on connect
+- **THEN** no configure packet contains service id 0x0009
 
 ### Requirement: Motor stall and fault notifications
 The client SHALL enable motor-stall (0x16/0x25) and motor-fault (0x16/0x27) notifications on
