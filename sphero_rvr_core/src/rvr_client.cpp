@@ -1,7 +1,11 @@
 // Copyright (c) 2026 Charly Huang. MIT License.
 #include "sphero_rvr_core/rvr_client.hpp"
 
+#include <pthread.h>
+#include <sched.h>
+
 #include <algorithm>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -36,6 +40,11 @@ RvrClient::~RvrClient()
 Status RvrClient::connect()
 {
   if (connected_) {return ok_status();}
+  if (config_.io_thread_priority < 0 || config_.io_thread_priority > 99) {
+    return make_error(
+      ErrorCode::kInvalidArgument, "io_thread_priority must be 0-99, got " +
+      std::to_string(config_.io_thread_priority));
+  }
   if (auto s = transport_.open(); !s.ok()) {return s;}
   {
     std::lock_guard<std::mutex> lock(state_mutex_);
@@ -44,6 +53,13 @@ Status RvrClient::connect()
   }
   running_ = true;
   io_thread_ = std::thread([this] {io_loop();});
+  io_handle_ = io_thread_.native_handle();
+  if (config_.io_thread_priority > 0) {
+    sched_param param{};
+    param.sched_priority = config_.io_thread_priority;
+    // A refusal (EPERM without an rtprio limit) is tolerated: the thread keeps SCHED_OTHER.
+    (void)pthread_setschedparam(io_handle_, SCHED_FIFO, &param);
+  }
 
   auto start = c::start_streaming(config_.stream_period_ms);
   if (!start.ok()) {
@@ -124,6 +140,19 @@ Result<protocol::Packet> RvrClient::request(protocol::Packet command)
     tracker_cv_.wait_for(lock, config_.read_timeout);
   }
 }
+
+int RvrClient::io_thread_priority() const
+{
+  if (!io_thread_.joinable()) {return 0;}
+  int policy = 0;
+  sched_param param{};
+  if (pthread_getschedparam(io_handle_, &policy, &param) != 0 || policy != SCHED_FIFO) {
+    return 0;
+  }
+  return param.sched_priority;
+}
+
+bool RvrClient::io_thread_realtime() const {return io_thread_priority() > 0;}
 
 Snapshot RvrClient::snapshot() const
 {

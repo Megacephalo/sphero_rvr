@@ -1,4 +1,5 @@
 #include <gtest/gtest.h>
+#include <sys/resource.h>
 
 #include <atomic>
 #include <chrono>
@@ -316,4 +317,54 @@ TEST(ClientThreading, SnapshotDoesNotBlockOnSerialIo)
   (void)client.snapshot();
   EXPECT_LT(std::chrono::steady_clock::now() - start, milliseconds(1));
   transport.slow_ = false;
+}
+
+namespace
+{
+bool may_use_rt_priority(int priority)
+{
+  rlimit lim{};
+  return getrlimit(RLIMIT_RTPRIO, &lim) == 0 &&
+         (lim.rlim_cur == RLIM_INFINITY || lim.rlim_cur >= static_cast<rlim_t>(priority));
+}
+}  // namespace
+
+TEST_F(ClientTest, NormalSchedulingByDefault)
+{
+  RvrClient client(transport, clock);
+  ASSERT_TRUE(client.connect().ok());
+  EXPECT_FALSE(client.io_thread_realtime());
+}
+
+TEST_F(ClientTest, RealTimePriorityIsAppliedWhenPermitted)
+{
+  if (!may_use_rt_priority(60)) {GTEST_SKIP() << "RLIMIT_RTPRIO < 60 for this user";}
+  ClientConfig cfg;
+  cfg.io_thread_priority = 60;
+  RvrClient client(transport, clock, cfg);
+  ASSERT_TRUE(client.connect().ok());
+  EXPECT_TRUE(client.io_thread_realtime());
+  EXPECT_EQ(client.io_thread_priority(), 60);
+}
+
+TEST_F(ClientTest, RefusedPriorityStillConnects)
+{
+  if (may_use_rt_priority(60)) {GTEST_SKIP() << "this user may use real-time priorities";}
+  ClientConfig cfg;
+  cfg.io_thread_priority = 60;
+  RvrClient client(transport, clock, cfg);
+  ASSERT_TRUE(client.connect().ok());
+  EXPECT_FALSE(client.io_thread_realtime());
+}
+
+TEST_F(ClientTest, OutOfRangePriorityFailsBeforeOpeningTheTransport)
+{
+  ClientConfig cfg;
+  cfg.io_thread_priority = 150;
+  RvrClient client(transport, clock, cfg);
+  auto status = client.connect();
+  ASSERT_FALSE(status.ok());
+  EXPECT_EQ(status.error().code, ErrorCode::kInvalidArgument);
+  EXPECT_FALSE(transport.is_open());
+  EXPECT_TRUE(robot.commands().empty());
 }

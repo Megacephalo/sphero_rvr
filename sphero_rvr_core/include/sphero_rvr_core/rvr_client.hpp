@@ -30,6 +30,7 @@ struct ClientConfig
   float max_speed_mps = 1.5F;
   std::chrono::milliseconds keep_alive{1000};
   std::chrono::milliseconds read_timeout{10};
+  int io_thread_priority = 0;          ///< 0: normal scheduling; 1-99: SCHED_FIFO priority
 };
 
 struct TimedTicks
@@ -78,6 +79,11 @@ public:
 
   bool connected() const {return connected_;}
 
+  /// True if the I/O thread runs with SCHED_FIFO (requested and granted).
+  bool io_thread_realtime() const;
+  /// Current SCHED_FIFO priority of the I/O thread, or 0 if it is not real-time.
+  int io_thread_priority() const;
+
   /// Non-blocking tank-drive command (m/s, clamped to max_speed_mps, NaN -> 0).
   Status drive_tank_si(float left_mps, float right_mps);
 
@@ -102,6 +108,7 @@ private:
   streams::Layout layout_;
 
   std::thread io_thread_;
+  std::thread::native_handle_type io_handle_{};
   std::atomic<bool> running_{false};
   std::atomic<bool> connected_{false};
   std::atomic<bool> wake_requested_{false};
