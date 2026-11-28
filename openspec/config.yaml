@@ -30,6 +30,10 @@ context: |
   vendor SDK source code into this repository. Implement independently from observed behaviour
   (protocol constants, captured byte traces). Only the opt-in characterisation tool may import
   the SDK at runtime, from the user's own local installation; it must not be bundled.
+  The MIT-licensed sphero-sdk-microbit-makecode (framing, escaping, checksum, basic drive)
+  may be used as a reference; code adapted from it must keep its MIT copyright notice.
+  Licences: sphero_rvr_core, sphero_rvr_hardware, sphero_rvr_bringup are MIT;
+  sphero_rvr_description is GPLv3 (derived from a GPLv3 model).
 
   Engineering rules:
     - Strict TDD: every requirement scenario maps to at least one automated test written

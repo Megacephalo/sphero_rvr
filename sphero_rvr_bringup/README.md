@@ -39,4 +39,4 @@ doc/validation/    validation reports
 
 ## License
 
-GNU General Public License v3 — see [LICENSE](../LICENSE).
+MIT — see [LICENSE](../LICENSE).

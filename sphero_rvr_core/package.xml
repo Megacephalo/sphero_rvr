@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>ROS-free C++ library for the Sphero RVR: Sphero API protocol, serial transport and RVR client.</description>
   <maintainer email="charly.charlongo@gmail.com">charlyhuang</maintainer>
-  <license>GPLv3</license>
+  <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

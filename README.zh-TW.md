@@ -72,8 +72,14 @@ sphero_rvr/
 
 ## 授權
 
-本儲存庫以 GNU 通用公眾授權條款第 3 版（GPLv3）授權，詳見 [LICENSE](LICENSE)。
-`sphero_rvr_description` 衍生自以 GPLv3 授權的模型（見下方），因此必須採用 GPLv3。
+| 套件 | 授權 |
+|---|---|
+| `sphero_rvr_core`、`sphero_rvr_hardware`、`sphero_rvr_bringup` | MIT，詳見 [LICENSE](LICENSE) |
+| `sphero_rvr_description` | GPLv3，詳見 [sphero_rvr_description/LICENSE](sphero_rvr_description/LICENSE) |
+
+採用 MIT 是為了與 Sphero 唯一的開源 RVR SDK
+[sphero-sdk-microbit-makecode](https://github.com/sphero-inc/sphero-sdk-microbit-makecode) 一致；
+Sphero 其他的 RVR SDK 皆採用無法沿用的專有授權協議。模型衍生自以 GPLv3 授權的模型（見下方），因此採用 GPLv3。
 
 本專案為獨立專案，與 Sphero, Inc. 無任何關係，亦未獲其背書。「Sphero」與「RVR」僅用於說明相容性。
 本儲存庫不包含專有的 Sphero SDK，也未複製任何 SDK 原始碼；選用的特性量測工具會使用您本機自行安裝的 SDK。

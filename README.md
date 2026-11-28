@@ -74,8 +74,15 @@ sphero_rvr/
 
 ## License
 
-This repository is licensed under the GNU General Public License v3 — see [LICENSE](LICENSE).
-`sphero_rvr_description` must be GPLv3 because it is derived from a GPLv3 model (see below).
+| Package | License |
+|---|---|
+| `sphero_rvr_core`, `sphero_rvr_hardware`, `sphero_rvr_bringup` | MIT — see [LICENSE](LICENSE) |
+| `sphero_rvr_description` | GPLv3 — see [sphero_rvr_description/LICENSE](sphero_rvr_description/LICENSE) |
+
+MIT follows Sphero's only open-source RVR SDK,
+[sphero-sdk-microbit-makecode](https://github.com/sphero-inc/sphero-sdk-microbit-makecode);
+Sphero's other RVR SDKs use a proprietary licence agreement that cannot be adopted. The model
+is GPLv3 because it is derived from a GPLv3 model (see below).
 
 This project is independent and not affiliated with or endorsed by Sphero, Inc. "Sphero" and
 "RVR" are used only to describe compatibility. The proprietary Sphero SDK is not included and

@@ -39,4 +39,4 @@ doc/validation/    驗證報告
 
 ## 授權
 
-GNU 通用公眾授權條款第 3 版（GPLv3），詳見 [LICENSE](../LICENSE)。
+MIT 授權，詳見 [LICENSE](../LICENSE)。
