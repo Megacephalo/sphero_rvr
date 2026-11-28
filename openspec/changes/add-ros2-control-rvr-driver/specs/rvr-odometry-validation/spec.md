@@ -5,11 +5,16 @@ The repository SHALL provide an opt-in characterisation tool, never run by `colc
 that connects to the real RVR, streams `Encoders` and `CoreTime` at a configurable period, and
 records to a CSV file: host time, robot core time, raw left/right ticks and any decode errors.
 It SHALL also be able to record the raw serial byte stream to a file for use as golden test
-vectors.
+vectors. The tool SHALL implement the protocol itself, depending only on the Python standard
+library and `pyserial`, and SHALL NOT import or depend on the Sphero SDK.
 
 #### Scenario: Recording session
 - **WHEN** the tool runs for 10 s at a 33 ms period with the robot stationary
 - **THEN** the CSV contains at least 270 samples, the median sample interval is 33 ms ± 3 ms, and the tool reports the observed interval jitter (p50/p95/max)
+
+#### Scenario: Independent of the Sphero SDK
+- **WHEN** the tool's test suite inspects every module the tool imports
+- **THEN** none of them is `sphero_sdk` or a module from it, and the tool runs on a machine where the SDK is not installed
 
 #### Scenario: Not part of the default test suite
 - **WHEN** `colcon test` runs on a machine without the robot

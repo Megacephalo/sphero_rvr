@@ -28,8 +28,8 @@ context: |
   Licensing: the SDK is proprietary (Sphero SDK License Agreement, "Other/Proprietary
   License"; no right to redistribute or modify it). Never copy, translate line-by-line, or
   vendor SDK source code into this repository. Implement independently from observed behaviour
-  (protocol constants, captured byte traces). Only the opt-in characterisation tool may import
-  the SDK at runtime, from the user's own local installation; it must not be bundled.
+  (protocol constants, captured byte traces). The project is standalone: no package, tool or
+  test may import, install, wrap or otherwise depend on the Sphero SDK at build or run time.
   The MIT-licensed sphero-sdk-microbit-makecode (framing, escaping, checksum, basic drive)
   may be used as a reference; code adapted from it must keep its MIT copyright notice.
   Licences: sphero_rvr_core, sphero_rvr_hardware, sphero_rvr_bringup are MIT;

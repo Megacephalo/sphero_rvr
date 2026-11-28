@@ -10,9 +10,9 @@ is set), `did`, `cid`, `seq`, optional `error_code` (responses only), payload by
 - **WHEN** a command with flags `requests_response | is_activity | has_target` (0x1A), target 0x01, DID 0x13, CID 0x0D, sequence 0x05 and an empty payload is encoded
 - **THEN** the output is `8D 1A 01 13 0D 05 BF D8`, where `BF` = `~(0x1A+0x01+0x13+0x0D+0x05) & 0xFF`
 
-#### Scenario: Golden vectors match the reference SDK
-- **WHEN** each packet in the golden-vector fixture (captured from the official Python SDK) is encoded from its decoded fields
-- **THEN** the produced bytes are identical to the captured bytes
+#### Scenario: Golden vectors match captured robot traffic
+- **WHEN** each frame in the golden-vector fixtures (captured from the real robot by the characterisation tool) is decoded and re-encoded from its decoded fields
+- **THEN** decoding succeeds with a valid checksum and the re-encoded bytes are identical to the captured bytes
 
 ### Requirement: Checksum
 The checksum byte SHALL be the bitwise complement of the low 8 bits of the sum of all

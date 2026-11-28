@@ -12,12 +12,12 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 2. Hardware characterisation (step 0)
 
-- [ ] 2.1 Write the Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise.py`) using the official SDK with a serial tap; unit-test its CSV writer and jitter statistics with pytest
+- [ ] 2.1 Write the standalone Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise/`, stdlib + `pyserial` only, no Sphero SDK): pytest first for framing/escaping/checksum against the spec vectors, command payloads, notification decoding, CSV writer, jitter statistics, and a no-SDK-import check
 - [ ] 2.2 **[robot]** Record a stationary 10 s session at 33 ms: sample count, interval p50/p95/max, Encoders ↔ CoreTime skew (Q3)
 - [ ] 2.3 **[robot]** Direction and wrap check: forward/reverse 0.5 m legs; record per-side sign (Q1)
 - [ ] 2.4 **[robot]** Measure ticks per revolution (N marked revolutions per side) (Q1)
 - [ ] 2.5 **[robot]** Verify the firmware command timeout stops tank-drive SI commands (Q2)
-- [ ] 2.6 **[robot]** Capture raw serial traffic for wake, tank drive, timeout config, streaming configure/start/stop and data notifications; commit selected frames as golden fixtures under `sphero_rvr_core/test/fixtures/`
+- [ ] 2.6 **[robot]** Capture raw serial traffic (ours and the robot's) for wake, tank drive, timeout config, streaming configure/start/stop and data notifications; keep only frames the robot accepted or emitted; commit them as golden fixtures under `sphero_rvr_core/test/fixtures/`
 - [ ] 2.7 Record findings in `sphero_rvr_bringup/doc/characterisation.md` and update design Open Questions
 
 ## 3. Protocol (`sphero_rvr_core`, spec `rvr-serial-protocol`)

@@ -85,9 +85,8 @@ Sphero's other RVR SDKs use a proprietary licence agreement that cannot be adopt
 is GPLv3 because it is derived from a GPLv3 model (see below).
 
 This project is independent and not affiliated with or endorsed by Sphero, Inc. "Sphero" and
-"RVR" are used only to describe compatibility. The proprietary Sphero SDK is not included and
-no SDK source code is copied; the optional characterisation tool uses your own local SDK
-installation.
+"RVR" are used only to describe compatibility. The proprietary Sphero SDK is not included, not
+required, and no SDK source code is copied: the stack, including its tools, is standalone.
 
 ## Acknowledgements
 

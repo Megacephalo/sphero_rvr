@@ -131,15 +131,23 @@
 | Bringup | `hardware:=mock` end-to-end | `launch_testing` |
 | Robot | characterisation, calibration, accuracy (opt-in) | Python tools + validation report |
 
-Golden vectors: the characterisation tool records raw serial traffic produced by the official
-SDK on the dev kit; selected frames are committed as fixtures under
-`sphero_rvr_core/test/fixtures/`, giving byte-exact compatibility tests.
+Golden vectors: the characterisation tool records raw serial traffic between itself and the real
+robot. Frames emitted by the robot (responses, streaming data, notifications) are independent
+ground truth; host frames are validated by the robot accepting them with `success`. Selected
+frames are committed as fixtures under `sphero_rvr_core/test/fixtures/`.
 
-### D10. Characterisation tooling in Python, using the official SDK
-- Step 0 needs data before the C++ client exists, so the characterisation tool is a Python
-  script using the official SDK on the dev kit, with a pass-through serial tap for raw bytes.
-  It lives in `sphero_rvr_bringup/tools/` and is installed but never run by `colcon test`.
-- A C++ equivalent built on `sphero_rvr_core` may replace it after the core is validated.
+### D10. Standalone characterisation tool in Python
+- Step 0 needs data before the C++ client exists, so the characterisation tool is a small
+  Python program (`sphero_rvr_bringup/tools/rvr_characterise/`) with its **own** minimal
+  implementation of the protocol (framing, escaping, checksum, wake, tank drive, command timeout,
+  streaming configure/start/stop, notification decoding), depending only on `pyserial`.
+- It is decoupled from the Sphero SDK: it never imports it, and a test enforces that.
+- Its protocol code is unit-tested with pytest against the byte values in the specs, so the
+  Python and C++ implementations are checked against the same vectors.
+- It is installed but its hardware commands are never run by `colcon test`.
+- A C++ equivalent built on `sphero_rvr_core` may replace it once the core is validated.
+- *Alternative*: wrap the official SDK. Rejected: proprietary licence forbids publishing an
+  application built on it, and it would couple the project to an unmaintained codebase.
 
 ## Risks / Trade-offs
 
@@ -162,8 +170,7 @@ SDK on the dev kit; selected frames are committed as fixtures under
 - [Robot falls asleep during long idle periods] → keep-awake via periodic commands and wake on
   will-sleep notification.
 - [Sphero SDK licence forbids redistribution, modification, and use for competing products] →
-  no SDK code in the repository; characterisation tool imports the user's locally installed
-  SDK only; README states the project is unaffiliated with Sphero and uses "Sphero" and "RVR"
+  no SDK code in the repository and no runtime dependency on it (tools included); README states the project is unaffiliated with Sphero and uses "Sphero" and "RVR"
   only to describe compatibility. Seek clarification from Sphero before any commercial use.
 - [`topic_based_ros2_control` availability on Humble] → `isaac` backend only needs to expand
   and parse in this change; runtime integration is a later change.
