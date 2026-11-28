@@ -25,7 +25,7 @@ Sphero RVR / RVR+ 履帶機器人的 ROS 2 軟體堆疊：以 C++ 撰寫的 `ros
 
 ```bash
 cd ~/ros2_ws/src
-git clone <本儲存庫> sphero_rvr
+git clone https://github.com/Megacephalo/sphero_rvr.git
 cd ~/ros2_ws
 rosdep install --from-paths src/sphero_rvr --ignore-src -y
 colcon build --packages-up-to sphero_rvr_bringup
