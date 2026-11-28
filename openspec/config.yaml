@@ -1,0 +1,45 @@
+schema: spec-driven
+
+context: |
+  Project: ROS 2 software stack for the Sphero RVR / RVR+ tracked robot, running on a
+  Jetson Orin dev kit (JetPack R36, Ubuntu 22.04) connected to the RVR over UART
+  (/dev/ttyTHS1, 115200 8N1). Development and unit tests also run on an x86 Ubuntu 22.04 host.
+
+  Tech stack:
+    - ROS 2 Humble, ament_cmake, colcon
+    - C++17 (no exceptions across the ros2_control plugin boundary)
+    - ros2_control (hardware_interface::SystemInterface), ros2_controllers
+      (diff_drive_controller, joint_state_broadcaster, imu_sensor_broadcaster),
+      robot_localization (EKF)
+    - GoogleTest / GoogleMock via ament_cmake_gtest / ament_cmake_gmock
+    - xacro / URDF for the robot model
+
+  Repository layout (one git repo, several colcon packages):
+    - sphero_rvr_core        ROS-free C++ library: Sphero API protocol, serial transport, RVR client.
+                             Must not depend on rclcpp or any ROS package so it can grow into a
+                             full C++ port of the Sphero RVR SDK later.
+    - sphero_rvr_hardware    ros2_control SystemInterface plugin built on sphero_rvr_core.
+    - sphero_rvr_bringup     controller / EKF configuration and launch files.
+    - sphero_rvr_description URDF/xacro model and meshes.
+
+  Reference implementation: the official Sphero RVR Python SDK
+  (sphero-sdk-raspberrypi-python, sphero_sdk/common/protocol and sensors) is the
+  behavioural reference for packet format and streaming services.
+
+  Engineering rules:
+    - Strict TDD: every requirement scenario maps to at least one automated test written
+      before the implementation (RED -> GREEN -> REFACTOR).
+    - Unit tests must not need hardware: serial I/O and clocks are injected behind interfaces.
+    - Hardware-in-the-loop tests are separate, opt-in, and never run by default `colcon test`.
+    - Every package ships README.md (English) and README.zh-TW.md (Traditional Chinese), kept in sync.
+    - Small, focused git commits with imperative subjects; no AI attribution lines.
+
+rules:
+  proposal:
+    - Always include a "Non-goals" section.
+  specs:
+    - Write scenarios so each one can be turned directly into a single test case.
+    - Use SI units (m, rad, s) at every ROS-facing interface.
+  tasks:
+    - Order tasks so that a failing test is written before the code that satisfies it.
+    - Each task should be completable in one focused commit.
