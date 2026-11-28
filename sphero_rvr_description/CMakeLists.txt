@@ -12,7 +12,7 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 
 install(
-  DIRECTORY launch meshes model
+  DIRECTORY config launch meshes model
   DESTINATION share/${PROJECT_NAME}
 )
 
@@ -29,6 +29,7 @@ if(BUILD_TESTING)
 
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_model_inertials test/test_model_inertials.py)
+  ament_add_pytest_test(test_model_structure test/test_model_structure.py)
 endif()
 
 ament_package()

@@ -1,0 +1,58 @@
+<?xml version="1.0"?>
+<!-- ros2_control block. Joint and interface names are identical for every backend so that the
+     controllers, EKF and everything above them do not depend on the backend. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:property name="hardware" value="$(arg hardware)"/>
+  <xacro:property name="allowed_backends" value="${['real', 'mock', 'gazebo', 'isaac']}"/>
+  <xacro:if value="${hardware not in allowed_backends and xacro.fatal(
+      'unknown hardware backend \'' + hardware + '\'; allowed: ' + ', '.join(allowed_backends))}"/>
+
+  <ros2_control name="${prefix}sphero_rvr" type="system">
+    <hardware>
+      <xacro:if value="${hardware == 'real'}">
+        <plugin>sphero_rvr_hardware/RvrSystemHardware</plugin>
+        <param name="port">$(arg port)</param>
+        <param name="ticks_per_revolution">${ticks_per_revolution}</param>
+        <param name="wheel_radius">${wheel_radius}</param>
+      </xacro:if>
+      <xacro:if value="${hardware == 'mock'}">
+        <plugin>mock_components/GenericSystem</plugin>
+        <param name="calculate_dynamics">true</param>
+      </xacro:if>
+      <xacro:if value="${hardware == 'gazebo'}">
+        <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+      </xacro:if>
+      <xacro:if value="${hardware == 'isaac'}">
+        <plugin>topic_based_ros2_control/TopicBasedSystem</plugin>
+        <param name="joint_commands_topic">/isaac_joint_commands</param>
+        <param name="joint_states_topic">/isaac_joint_states</param>
+      </xacro:if>
+    </hardware>
+
+    <xacro:macro name="driven_joint" params="name side">
+      <joint name="${prefix}${name}">
+        <param name="side">${side}</param>
+        <command_interface name="velocity"/>
+        <state_interface name="position"/>
+        <state_interface name="velocity"/>
+      </joint>
+    </xacro:macro>
+    <xacro:driven_joint name="left_wheel_joint" side="left"/>
+    <xacro:driven_joint name="right_wheel_joint" side="right"/>
+
+    <sensor name="${prefix}imu">
+      <state_interface name="orientation.x"/>
+      <state_interface name="orientation.y"/>
+      <state_interface name="orientation.z"/>
+      <state_interface name="orientation.w"/>
+      <state_interface name="angular_velocity.x"/>
+      <state_interface name="angular_velocity.y"/>
+      <state_interface name="angular_velocity.z"/>
+      <state_interface name="linear_acceleration.x"/>
+      <state_interface name="linear_acceleration.y"/>
+      <state_interface name="linear_acceleration.z"/>
+    </sensor>
+  </ros2_control>
+
+</robot>

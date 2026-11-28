@@ -24,7 +24,9 @@ def _expand(xacro_file: pathlib.Path) -> str:
 
 
 def _links(urdf_xml: str):
-    return ET.fromstring(urdf_xml).findall('link')
+    """Links that have geometry; geometry-free links are pure coordinate frames."""
+    return [link for link in ET.fromstring(urdf_xml).findall('link')
+            if link.find('visual') is not None or link.find('collision') is not None]
 
 
 def _inertia(link):
@@ -56,7 +58,7 @@ def test_rvr_model_passes_check_urdf(rvr_urdf, tmp_path):
 
 @pytest.mark.parametrize('model', ['rvr_urdf', 'housing_urdf'])
 def test_every_link_has_inertial_with_positive_mass(model, request):
-    """Every link must declare <inertial> containing a positive <mass> and an <inertia>."""
+    """Every link with geometry must declare <inertial> with a positive <mass> and an <inertia>."""
     for link in _links(request.getfixturevalue(model)):
         name = link.get('name')
         assert link.find('inertia') is None, f'{name}: <inertia> outside <inertial> is ignored'

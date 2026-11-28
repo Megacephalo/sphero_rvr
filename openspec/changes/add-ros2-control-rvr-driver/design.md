@@ -193,8 +193,8 @@ frames are committed as fixtures under `sphero_rvr_core/test/fixtures/`.
 - Q2. Resolved: yes — after one tank-drive SI command the robot stops ≈ 400 ms later
   (250 ms timeout + deceleration).
 - Q3. Resolved: `CoreTime` is a constant zero; host receive time is used.
-- Q4. The current front-wheel joints use `rpy="0 90 0"` (radians), which looks like an intended
-  90° rotation; the wheel-axis requirement forces this to be resolved.
+- Q4. Resolved: the front-wheel `rpy="0 90 0"` (90 rad) only rotated the visual about the axle;
+  all wheel joints now use `rpy="0 0 0"` with axis +y, which drives the robot towards +x.
 - Q5. Resolved with estimates: RVR ≈ 1 kg total (Sphero's published weight) split as base
   0.80 kg + 4 × 0.05 kg wheels; housing 0.20 kg. Weigh the parts to refine. Note: the motors
   use 20-pole magnetic encoders (SparkFun datasheet), a prior for Q1.

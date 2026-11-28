@@ -1,178 +1,111 @@
 <?xml version="1.0"?>
-<robot name="Sphero_RVR+" xmlns:xacro="http://ros.org/wiki/xacro">
+<!--
+  Sphero RVR base model.
+
+  Arguments:
+    prefix                frame/joint name prefix (default empty)
+    hardware              ros2_control backend: real | mock | gazebo | isaac (default real)
+    calibration_file      YAML with ticks_per_revolution, wheel_radius, wheel_separation
+    ticks_per_revolution  override of the calibration value (default: from the file)
+    wheel_radius          override of the calibration value (default: from the file)
+    port                  serial device for hardware:=real
+    controllers_file      controller parameters, used by hardware:=gazebo
+-->
+<robot name="sphero_rvr" xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="hardware" default="real"/>
+  <xacro:arg name="calibration_file" default="$(find sphero_rvr_description)/config/calibration.yaml"/>
+  <xacro:arg name="ticks_per_revolution" default=""/>
+  <xacro:arg name="wheel_radius" default=""/>
+  <xacro:arg name="port" default="/dev/ttyTHS1"/>
+  <xacro:arg name="controllers_file" default=""/>
 
   <xacro:include filename="$(find sphero_rvr_description)/model/materials.urdf"/>
   <xacro:include filename="$(find sphero_rvr_description)/model/inertials.xacro"/>
 
-  <xacro:property name="robotname" value="Sphero_RVR+" />
-  <xacro:property name="mesh_dir" value="meshes" />
-
-  <xacro:property name="M_PI" value="3.1415926535897931" />
-  <xacro:property name="velocity_scale_factor" value="1.0"/>
-  <xacro:property name="mm_to_m" value="0.001"/>
+  <xacro:property name="prefix" value="$(arg prefix)"/>
+  <xacro:property name="calibration" value="${xacro.load_yaml('$(arg calibration_file)')}"/>
+  <xacro:property name="ticks_per_revolution"
+                  value="${'$(arg ticks_per_revolution)' or calibration['ticks_per_revolution']}"/>
+  <xacro:property name="wheel_radius"
+                  value="${float('$(arg wheel_radius)' or calibration['wheel_radius'])}"/>
 
   <!-- Physical properties. Sphero publishes the RVR weight as about 1 kg; the split between
        body and wheels is an estimate until the parts are weighed. -->
   <xacro:property name="base_mass" value="0.80"/>
   <xacro:property name="wheel_mass" value="0.05"/>
-  <xacro:property name="wheel_radius" value="0.033"/>
   <xacro:property name="wheel_width" value="0.03"/>
+  <xacro:property name="wheel_x" value="0.059"/>
+  <xacro:property name="wheel_y" value="0.09"/>
+  <xacro:property name="wheel_z" value="0.03"/>
 
-  <link name="${robotname}_base_link">
+  <link name="${prefix}base_link">
     <xacro:box_inertial mass="${base_mass}" x="0.2" y="0.13" z="0.06" origin_xyz="0 0 0.04"/>
     <visual>
       <origin xyz="-0.017 -0.101 0.017" rpy="0 0 0"/>
       <geometry>
-        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Base.stl" scale="0.001 0.001 0.001" />
+        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="SpheroRVR/White"/>
     </visual>
     <collision>
-      <origin xyz="0.0 0.0 0.04" rpy="0 0 0"/>
+      <origin xyz="0 0 0.04" rpy="0 0 0"/>
       <geometry>
         <box size="0.2 0.13 0.06"/>
       </geometry>
     </collision>
   </link>
 
-  <!-- Left Front/Rear Wheel -->
-  <joint name="${robotname}_wheel_fl_joint" type="continuous">
-    <origin xyz="0.059 0.09 0.03" rpy="0 90 0"/>
-    <axis xyz="0 1 0"/>
-    <limit effort="30" velocity="1.0" />
-    <safety_controller k_velocity="10" k_position="15"  />
-    <dynamics friction="1.0" damping="1.0"/>
-    <parent link="${robotname}_base_link"/>
-    <child link="${robotname}_wheel_fl_link"/>
+  <!-- IMU frame. Placed at the body centre; the exact sensor position is not published. -->
+  <link name="${prefix}imu_link"/>
+  <joint name="${prefix}imu_joint" type="fixed">
+    <origin xyz="0 0 0.04" rpy="0 0 0"/>
+    <parent link="${prefix}base_link"/>
+    <child link="${prefix}imu_link"/>
   </joint>
 
-  <joint name="${robotname}_wheel_rl_joint" type="continuous">
-    <origin xyz="-0.059 0.09 0.03" rpy="0 0 0"/>
-    <mimic joint="${robotname}_wheel_fl_joint" multiplier="1" offset="0" /> 
-    <axis xyz="0 1 0"/>
-    <limit effort="30" velocity="1.0" />
-    <safety_controller k_velocity="10" k_position="15"  />
-    <dynamics friction="1.0" damping="1.0"/>
-    <parent link="${robotname}_base_link"/>
-    <child link="${robotname}_wheel_rl_link"/>
-  </joint>
+  <!-- One wheel. Axis +y: positive rotation drives the robot towards +x. -->
+  <xacro:macro name="wheel" params="name x y mesh mimic:=''">
+    <joint name="${prefix}${name}_joint" type="continuous">
+      <origin xyz="${x} ${y} ${wheel_z}" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+      <limit effort="30" velocity="50.0"/>
+      <dynamics friction="0.0" damping="0.01"/>
+      <parent link="${prefix}base_link"/>
+      <child link="${prefix}${name}_link"/>
+      <xacro:if value="${mimic != ''}">
+        <mimic joint="${prefix}${mimic}_joint" multiplier="1" offset="0"/>
+      </xacro:if>
+    </joint>
+    <link name="${prefix}${name}_link">
+      <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
+      <visual>
+        <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
+        <geometry>
+          <mesh filename="package://sphero_rvr_description/meshes/${mesh}" scale="0.001 0.001 0.001"/>
+        </geometry>
+        <material name="SpheroRVR/White"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${pi/2} 0 0"/>
+        <geometry>
+          <cylinder radius="${wheel_radius}" length="${wheel_width}"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
 
-  <link name="${robotname}_wheel_fl_link">
-    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
-    <visual>
-      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_L.stl" scale="0.001 0.001 0.001" /> 
-      </geometry>
-      <material name="SpheroRVR/White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
-      <geometry>
-        <cylinder radius="0.033" length="0.03"/>
-      </geometry>
-    </collision>
-  </link>
+  <xacro:wheel name="left_wheel" x="${wheel_x}" y="${wheel_y}" mesh="Sphero_Wheel_L.stl"/>
+  <xacro:wheel name="rear_left_wheel" x="${-wheel_x}" y="${wheel_y}" mesh="Sphero_Wheel_L.stl"
+               mimic="left_wheel"/>
+  <xacro:wheel name="right_wheel" x="${wheel_x}" y="${-wheel_y}" mesh="Sphero_Wheel_R.stl"/>
+  <xacro:wheel name="rear_right_wheel" x="${-wheel_x}" y="${-wheel_y}" mesh="Sphero_Wheel_R.stl"
+               mimic="right_wheel"/>
 
-  <link name="${robotname}_wheel_rl_link">
-    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
-    <visual>
-      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
-      <geometry>
-        <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_L.stl" scale="0.001 0.001 0.001" /> 
-      </geometry>
-      <material name="SpheroRVR/White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
-      <geometry>
-        <cylinder radius="0.033" length="0.03"/>
-      </geometry>
-    </collision>
-  </link>
-
-
-  <!-- Right Front/Rear Wheel -->
-  <joint name="${robotname}_wheel_fr_joint" type="continuous">
-    <origin xyz="0.059 -0.09 0.03" rpy="0 90 0"/>
-    <axis xyz="0 1 0"/>
-    <limit effort="30" velocity="1.0" />
-    <safety_controller k_velocity="10" k_position="15"  />
-    <dynamics friction="1.0" damping="1.0"/>
-    <parent link="${robotname}_base_link"/>
-    <child link="${robotname}_wheel_fr_link"/>
-  </joint>
-
-  <joint name="${robotname}_wheel_rr_joint" type="continuous">
-    <origin xyz="-0.059 -0.09 0.03" rpy="0 0 0"/>
-    <mimic joint="${robotname}_wheel_fr_joint" multiplier="1" offset="0" /> 
-    <axis xyz="0 1 0"/>
-    <limit effort="30" velocity="1.0" />
-    <safety_controller k_velocity="10" k_position="15"  />
-    <dynamics friction="1.0" damping="1.0"/>
-    <parent link="${robotname}_base_link"/>
-    <child link="${robotname}_wheel_rr_link"/>
-  </joint>
-
-  <link name="${robotname}_wheel_fr_link">
-    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
-    <visual>
-      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
-      <geometry>
-          <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_R.stl" scale="0.001 0.001 0.001" /> 
-      </geometry>
-      <material name="SpheroRVR/White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
-      <geometry>
-        <cylinder radius="0.033" length="0.03"/>
-      </geometry>
-    </collision>
-  </link>
-
-  <link name="${robotname}_wheel_rr_link">
-    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
-    <visual>
-      <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
-      <geometry>
-          <mesh filename="package://sphero_rvr_description/meshes/Sphero_Wheel_R.stl" scale="0.001 0.001 0.001" /> 
-      </geometry>
-      <material name="SpheroRVR/White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0 0.0" rpy="${M_PI/2} 0 0"/>
-      <geometry>
-        <cylinder radius="0.033" length="0.03"/>
-      </geometry>
-    </collision>
-  </link>
-
-  <!-- Gazebo controller -->
-  <gazebo>
-    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      <topic>/cmd_vel</topic>
-
-      <!-- Wheel joints -->
-      <left_joint>${robotname}_wheel_fl_joint</left_joint>
-      <right_joint>${robotname}_wheel_fr_joint</right_joint>
-
-      <!-- Wheel parameters -->
-      <wheel_separation>0.18</wheel_separation>
-      <wheel_radius>${wheel_radius}</wheel_radius>
-
-      <odom_topic>/odom</odom_topic>
-      <tf_topic>/tf</tf_topic>
-      <frame_id>odom</frame_id>
-      <child_frame_id>"${robotname}_base_link"</child_frame_id>
-    </plugin>
-
-    <plugin filename="gz-sim-joint-state-publisher-system"
-            name="gz::sim::systems::JointStatePublisher">
-        <topic>joint_states</topic>
-        <joint_name>${robotname}_wheel_fl_joint</joint_name>
-        <joint_name>${robotname}_wheel_fr_joint</joint_name>
-    </plugin>
-  </gazebo>
+  <xacro:include filename="$(find sphero_rvr_description)/model/sphero_rvr.ros2_control.xacro"/>
+  <xacro:if value="${'$(arg hardware)' == 'gazebo'}">
+    <xacro:include filename="$(find sphero_rvr_description)/model/sphero_rvr.gazebo.xacro"/>
+  </xacro:if>
 
 </robot>

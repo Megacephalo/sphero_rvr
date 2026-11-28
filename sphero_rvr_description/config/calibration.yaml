@@ -1,0 +1,10 @@
+# Odometry calibration shared by the robot description (hardware parameters) and the
+# controller configuration (diff_drive_controller). See sphero_rvr_bringup/doc/characterisation.md.
+#
+# ticks_per_revolution: 7767.7 ticks/m (firmware Locator reference, 6 legs, sd 0.07 %)
+#                       x 2*pi*wheel_radius.
+# wheel_separation:     geometric track width; the effective (slip-affected) value still has to
+#                       be measured with the robot on the floor (task 9.2).
+ticks_per_revolution: 1610.6
+wheel_radius: 0.033
+wheel_separation: 0.18

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- Gazebo Sim integration, included only for hardware:=gazebo. Odometry comes from
+     diff_drive_controller through gz_ros2_control, exactly as on the real robot. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+  </gazebo>
+
+  <gazebo reference="${prefix}imu_link">
+    <sensor name="${prefix}imu_sensor" type="imu">
+      <always_on>1</always_on>
+      <update_rate>25</update_rate>
+    </sensor>
+  </gazebo>
+
+</robot>
