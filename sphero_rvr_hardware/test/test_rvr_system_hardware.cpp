@@ -35,6 +35,7 @@ constexpr double kPi = 3.14159265358979323846;
 struct FakeDeviceState
 {
   bool connect_ok = true;
+  bool io_realtime = false;
   int connects = 0;
   int disconnects = 0;
   std::vector<std::pair<float, float>> drives;
@@ -64,6 +65,7 @@ public:
   }
   Snapshot snapshot() const override {return s_->snapshot;}
   TimePoint now() const override {return s_->now;}
+  bool io_realtime() const override {return s_->io_realtime;}
 
 private:
   std::shared_ptr<FakeDeviceState> s_;
@@ -396,6 +398,36 @@ TEST_F(HardwareTest, ImuIsConvertedToSiUnitsInTheBaseFrame)
   const double y = state_value("imu/orientation.y");
   const double z = state_value("imu/orientation.z");
   EXPECT_NEAR(w * w + x * x + y * y + z * z, 1.0, 1e-9);
+}
+
+TEST_F(HardwareTest, IoThreadPriorityIsPassedToTheDevice)
+{
+  HardwareInfo hi = info();
+  hi.hardware_parameters["io_thread_priority"] = "60";
+  bring_up(hi);
+  EXPECT_EQ(state->params.io_thread_priority, 60);
+}
+
+TEST_F(HardwareTest, IoThreadPriorityDefaultsToNormalScheduling)
+{
+  bring_up();
+  EXPECT_EQ(state->params.io_thread_priority, 0);
+}
+
+TEST_F(HardwareTest, OutOfRangeIoThreadPriorityFailsInit)
+{
+  HardwareInfo hi = info();
+  hi.hardware_parameters["io_thread_priority"] = "120";
+  EXPECT_EQ(hw.on_init(hi), CallbackReturn::ERROR);
+}
+
+TEST_F(HardwareTest, RefusedIoThreadPriorityIsNotFatal)
+{
+  HardwareInfo hi = info();
+  hi.hardware_parameters["io_thread_priority"] = "60";
+  state->io_realtime = false;
+  ASSERT_EQ(hw.on_init(hi), CallbackReturn::SUCCESS);
+  EXPECT_EQ(hw.on_configure(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
 }
 
 TEST(PluginExport, ResourceManagerLoadsThePluginFromUrdf)

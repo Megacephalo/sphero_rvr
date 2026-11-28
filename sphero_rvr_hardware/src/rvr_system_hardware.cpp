@@ -78,7 +78,11 @@ RvrSystemHardware::CallbackReturn RvrSystemHardware::on_init(
   const auto speed = number(p, "max_wheel_speed", 1.5, positive);
   const auto stale = number(p, "stale_data_timeout_ms", 200.0, positive);
   const auto yaw = number(p, "imu_yaw_offset", -kPi / 2, any);
-  if (!tpr || !radius || !baud || !period || !timeout || !speed || !stale || !yaw) {
+  const auto io_priority = number(p, "io_thread_priority", 0.0,
+      [](double v) {return v >= 0 && v <= 99 && v == std::floor(v);});
+  if (!tpr || !radius || !baud || !period || !timeout || !speed || !stale || !yaw ||
+    !io_priority)
+  {
     return CallbackReturn::ERROR;
   }
   ticks_per_revolution_ = *tpr;
@@ -89,6 +93,7 @@ RvrSystemHardware::CallbackReturn RvrSystemHardware::on_init(
   params_.stream_period_ms = static_cast<int>(*period);
   params_.command_timeout_ms = static_cast<int>(*timeout);
   params_.max_wheel_speed = static_cast<float>(*speed);
+  params_.io_thread_priority = static_cast<int>(*io_priority);
   if (const auto port = p.find("port"); port != p.end()) {params_.port = port->second;}
 
   if (info_.joints.size() != 2) {
@@ -157,6 +162,12 @@ RvrSystemHardware::CallbackReturn RvrSystemHardware::on_configure(const rclcpp_l
     return CallbackReturn::ERROR;
   }
   RCLCPP_INFO(logger(), "connected to the RVR on %s", params_.port.c_str());
+  if (params_.io_thread_priority > 0 && !device_->io_realtime()) {
+    RCLCPP_WARN(logger(),
+      "could not give the serial I/O thread SCHED_FIFO priority %d; running with normal "
+      "scheduling. Allow it with an rtprio limit >= %d (e.g. /etc/security/limits.d).",
+      params_.io_thread_priority, params_.io_thread_priority);
+  }
   return CallbackReturn::SUCCESS;
 }
 

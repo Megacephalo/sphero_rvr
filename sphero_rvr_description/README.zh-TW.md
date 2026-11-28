@@ -49,6 +49,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + �
 | `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`、`wheel_radius`、`wheel_separation` |
 | `ticks_per_revolution`、`wheel_radius` | 取自校正檔 | 覆寫值 |
 | `port` | `/dev/ttyTHS1` | 序列埠裝置（`real`） |
+| `io_thread_priority` | `60` | 序列 I/O 執行緒的 SCHED_FIFO 優先權（`real`）；0 表示停用 |
 | `controllers_file` | 空字串 | 給 `gz_ros2_control` 的控制器參數（`gazebo`） |
 
 座標框架：`base_link`、`imu_link`、`left_wheel_link`、`right_wheel_link`（驅動輪，關節為

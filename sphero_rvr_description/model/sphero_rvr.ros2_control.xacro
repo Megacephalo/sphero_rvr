@@ -15,6 +15,7 @@
         <param name="port">$(arg port)</param>
         <param name="ticks_per_revolution">${ticks_per_revolution}</param>
         <param name="wheel_radius">${wheel_radius}</param>
+        <param name="io_thread_priority">$(arg io_thread_priority)</param>
       </xacro:if>
       <xacro:if value="${hardware == 'mock'}">
         <plugin>mock_components/GenericSystem</plugin>

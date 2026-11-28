@@ -98,6 +98,7 @@ def test_real_backend_takes_calibration_from_the_shared_file():
     assert float(params['ticks_per_revolution']) == pytest.approx(1610.6)
     assert float(params['wheel_radius']) == pytest.approx(0.033)
     assert params['port'] == '/dev/ttyTHS1'
+    assert params['io_thread_priority'] == '60'
 
 
 def test_calibrated_values_can_be_overridden():

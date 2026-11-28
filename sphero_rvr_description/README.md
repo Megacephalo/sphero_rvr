@@ -50,6 +50,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + ho
 | `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation` |
 | `ticks_per_revolution`, `wheel_radius` | from the calibration file | overrides |
 | `port` | `/dev/ttyTHS1` | serial device (`real`) |
+| `io_thread_priority` | `60` | SCHED_FIFO priority of the serial I/O thread (`real`); 0 disables |
 | `controllers_file` | empty | controller parameters for `gz_ros2_control` (`gazebo`) |
 
 Frames: `base_link`, `imu_link`, `left_wheel_link`, `right_wheel_link` (driven, joints

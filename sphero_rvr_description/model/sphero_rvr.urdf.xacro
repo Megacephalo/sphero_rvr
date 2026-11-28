@@ -9,6 +9,7 @@
     ticks_per_revolution  override of the calibration value (default: from the file)
     wheel_radius          override of the calibration value (default: from the file)
     port                  serial device for hardware:=real
+    io_thread_priority    SCHED_FIFO priority of the serial I/O thread for hardware:=real (60)
     controllers_file      controller parameters, used by hardware:=gazebo
 -->
 <robot name="sphero_rvr" xmlns:xacro="http://ros.org/wiki/xacro">
@@ -19,6 +20,8 @@
   <xacro:arg name="ticks_per_revolution" default=""/>
   <xacro:arg name="wheel_radius" default=""/>
   <xacro:arg name="port" default="/dev/ttyTHS1"/>
+  <!-- SCHED_FIFO priority of the serial I/O thread (above controller_manager's 50); 0 = off -->
+  <xacro:arg name="io_thread_priority" default="60"/>
   <xacro:arg name="controllers_file" default=""/>
 
   <xacro:include filename="$(find sphero_rvr_description)/model/materials.urdf"/>

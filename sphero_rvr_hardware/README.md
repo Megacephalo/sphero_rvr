@@ -31,6 +31,7 @@ description (see `sphero_rvr_description`, `hardware:=real`). Hardware parameter
 | `command_timeout_ms` | `250` | firmware stops the motors if commands cease |
 | `max_wheel_speed` | `1.5` | m/s clamp |
 | `stale_data_timeout_ms` | `200` | `read()` fails if encoder data is older |
+| `io_thread_priority` | `0` | SCHED_FIFO priority (1–99) of the serial I/O thread; the description sets 60 for the real robot. Needs an `rtprio` limit; if refused, a warning is logged and normal scheduling is used |
 | `imu_yaw_offset` | `-1.5708` | rad, rotation from RVR IMU axes (x right, y forward) to the base frame |
 
 Each of the two joints needs `<param name="side">left|right</param>`, a `velocity` command
