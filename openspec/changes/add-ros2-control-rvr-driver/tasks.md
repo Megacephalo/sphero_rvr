@@ -67,7 +67,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
 - [x] 6.9 pluginlib export and load test
 - [x] 6.10 `io_thread_priority` hardware parameter, warning when refused; description sets 60 for `real`
-- [ ] 6.11 **[robot]** Verify on the dev kit that the controller loop and the I/O thread run as SCHED_FIFO
+- [x] 6.11 **[robot]** Verify on the dev kit that the controller loop and the I/O thread run as SCHED_FIFO
 
 ## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
 

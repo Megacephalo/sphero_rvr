@@ -93,3 +93,9 @@ streaming notifications for slots 1–3, and real escape cases in both direction
 - `/cmd_vel` path: 0.1 m/s for 2 s → odom +0.245 m (= 2.5 s × 0.1 m/s; the controller holds the
   last command for `cmd_vel_timeout` 0.5 s), yaw +0.45°; +0.5 rad/s for 2 s → odom yaw +70.8°
   (expected 71.6°) with the left track reversing and the right advancing. Twist returns to 0.
+
+## Real-time scheduling on the Orin
+
+With `rtprio 99` granted through `/etc/security/limits.d`, `rvr.launch.py hardware:=real` runs the
+controller loop as `SCHED_FIFO` 50 and the serial I/O thread as `SCHED_FIFO` 60 (checked with
+`ps -L -o tid,cls,rtprio`); the remaining 19 threads stay `SCHED_OTHER`. `/odom` 24.6 Hz.
