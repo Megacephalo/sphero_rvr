@@ -1,0 +1,23 @@
+# Golden Sphero API frames captured from a real RVR+ by rvr_characterise (2026-11-28).
+# Format: <direction> <name> <hex>. TX frames were accepted by the robot with error code success;
+# RX frames were emitted by the robot. Every frame has a valid checksum.
+RX clear_streaming_response 8D2902183C080078D8
+RX configure_streaming_response 8D29021839020081D8
+RX drive_tank_si_response 8D29021632060086D8
+RX set_command_timeout_response 8D2902162201009BD8
+RX start_streaming_response 8D2902183A05007DD8
+RX stop_streaming_response 8D2902183B07007AD8
+RX streaming_data_token1 8D2802183DFF0181C7B60076A212007FE5DB8099D8
+RX streaming_data_token1_escaped 8D2802183DFF0181CAB50076A004807FE5AA00AB50D8
+RX streaming_data_token2 8D2802183DFF028000000080000000FFFFFFFC0000000086D8
+RX streaming_data_token2_escaped 8D2802183DFF02800001008000AB500000000C8F00000C7887D8
+RX streaming_data_token3 8D2802183DFF03000000007ED8
+RX wake_response 8D2901130D0000B5D8
+TX clear_streaming 8D1A02183C0887D8
+TX configure_streaming 8D1A02183902010001028CD8
+TX drive_tank_si 8D1A02163206000000000000000095D8
+TX drive_tank_si_escaped 8D1A021632AB0500000000000000000ED8
+TX set_command_timeout 8D1A0216220100FAB0D8
+TX start_streaming 8D1A02183A0500216BD8
+TX stop_streaming 8D1A02183B0789D8
+TX wake 8D1A01130D00C4D8
