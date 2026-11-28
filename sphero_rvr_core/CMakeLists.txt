@@ -17,6 +17,7 @@ find_package(ament_cmake REQUIRED)
 
 set(CORE_SOURCES
   src/bytes.cpp
+  src/protocol.cpp
 )
 
 add_library(${PROJECT_NAME} ${CORE_SOURCES})
@@ -35,6 +36,7 @@ if(BUILD_TESTING)
   find_package(ament_cmake_gmock REQUIRED)
   set(CORE_TESTS
     test/test_bytes.cpp
+    test/test_encoding.cpp
   )
   ament_add_gmock(test_${PROJECT_NAME} ${CORE_TESTS})
   target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
