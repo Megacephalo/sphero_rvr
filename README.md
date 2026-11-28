@@ -61,6 +61,16 @@ argument and parameter.
 3. Check the link without moving the robot:
    `ros2 run sphero_rvr_core rvr_hil_smoke` (should print `PASS`).
 4. Launch: `ros2 launch sphero_rvr_bringup rvr.launch.py`.
+5. Real-time priority (recommended): allow `rtprio 99` for your user in
+   `/etc/security/limits.d/`, then log in again; the controller loop then runs as `SCHED_FIFO` 50
+   and the serial I/O thread as `SCHED_FIFO` 60.
+6. Time synchronisation with the development laptop (chrony; the laptop serves time to the robot
+   network even without internet):
+   ```bash
+   sudo sphero_rvr_bringup/scripts/setup_chrony.sh server 10.42.50.0/24   # on the laptop
+   sudo sphero_rvr_bringup/scripts/setup_chrony.sh client 10.42.50.1      # on the robot
+   chronyc tracking                                                       # on the robot
+   ```
 
 Only one program may own the UART: stop the legacy `sphero_rvr_ros2` node (or any
 `rvr_characterise` run) first.

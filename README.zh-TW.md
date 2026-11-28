@@ -58,6 +58,14 @@ ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯�
 3. 在不移動機器人的情況下檢查連線：
    `ros2 run sphero_rvr_core rvr_hil_smoke`（應輸出 `PASS`）。
 4. 啟動：`ros2 launch sphero_rvr_bringup rvr.launch.py`。
+5. 即時優先權（建議）：在 `/etc/security/limits.d/` 中允許使用者 `rtprio 99`，然後重新登入；
+   控制迴圈即以 `SCHED_FIFO` 50 執行，序列 I/O 執行緒以 `SCHED_FIFO` 60 執行。
+6. 與開發用筆電同步時間（chrony；即使沒有網路，筆電也會為機器人網路提供時間）：
+   ```bash
+   sudo sphero_rvr_bringup/scripts/setup_chrony.sh server 10.42.50.0/24   # 在筆電上
+   sudo sphero_rvr_bringup/scripts/setup_chrony.sh client 10.42.50.1      # 在機器人上
+   chronyc tracking                                                       # 在機器人上
+   ```
 
 UART 同時只能由一個程式使用：請先停止舊的 `sphero_rvr_ros2` 節點（或任何 `rvr_characterise`）。
 
