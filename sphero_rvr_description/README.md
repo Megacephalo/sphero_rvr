@@ -3,7 +3,7 @@
 # sphero_rvr_description
 
 URDF/xacro model and meshes of the Sphero RVR / RVR+ tracked robot, plus the complete sensor
-platform used in this project (RVR base, housing, Unitree L1 LiDAR, ZED 2i camera).
+platform used in this project (RVR base, housing, ZED 2i camera).
 
 > **Status:** being reworked by the OpenSpec change
 > [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/) (task group 7):
@@ -13,8 +13,7 @@ platform used in this project (RVR base, housing, Unitree L1 LiDAR, ZED 2i camer
 ## Prerequisites
 
 - ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
-- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` and `unitree_lidar_description`
-  in the same workspace; `whole_robot.launch.py` additionally reads its default RViz config from
+- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` in the same workspace; `whole_robot.launch.py` additionally reads its default RViz config from
   `robot_playground`
 
 ## Installation
@@ -31,7 +30,7 @@ source install/setup.bash
 # RVR base only, with RViz
 ros2 launch sphero_rvr_description sphero_rrvr_model.launch.py
 
-# Full platform (RVR + housing + LiDAR + ZED 2i); RViz is off by default
+# Full platform (RVR + housing + ZED 2i); RViz is off by default
 ros2 launch sphero_rvr_description whole_robot.launch.py enable_rviz2:=true
 ```
 
@@ -51,7 +50,9 @@ colcon test --packages-select sphero_rvr_description
 colcon test-result --verbose
 ```
 
-Only `ament_lint_common` checks exist today; the current launch files fail flake8 and are
+Only `ament_lint_common` checks exist today. Known issues, fixed in task group 7: the full
+platform model does not parse yet (the ZED 2i is attached by `zed2i_camera_link` instead of its
+root `zed2i_base_link`); and the current launch files fail flake8 and are
 replaced in task group 7, which also adds model tests (xacro expansion, `check_urdf`, joint
 axes, backend selection).
 
@@ -62,11 +63,11 @@ launch/
   sphero_rrvr_model.launch.py   RVR base in RViz
   whole_robot.launch.py         full platform
   single_robot_test_view.rviz
-meshes/                         STL meshes (base, wheels, housing, LiDAR)
+meshes/                         STL meshes (base, wheels, housing)
 model/
   sphero_rvr.urdf.xacro         RVR base, wheels, Gazebo Sim diff-drive plugin
   housing.urdf.xacro            sensor housing
-  whole_model.urdf.xacro        RVR + housing + LiDAR + ZED 2i
+  whole_model.urdf.xacro        RVR + housing + ZED 2i
   materials.urdf                colours
 ```
 

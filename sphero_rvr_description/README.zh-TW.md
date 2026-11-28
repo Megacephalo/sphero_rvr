@@ -3,7 +3,7 @@
 # sphero_rvr_description
 
 Sphero RVR / RVR+ 履帶機器人的 URDF/xacro 模型與網格檔，以及本專案使用的完整感測平台
-（RVR 底盤、外殼、Unitree L1 光達、ZED 2i 相機）。
+（RVR 底盤、外殼、ZED 2i 相機）。
 
 > **狀態：** 正依 OpenSpec 變更
 > [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/)（任務群組 7）重構：
@@ -13,8 +13,7 @@ Sphero RVR / RVR+ 履帶機器人的 URDF/xacro 模型與網格檔，以及本�
 ## 先決條件
 
 - ROS 2 Humble，並安裝 `robot_state_publisher`、`joint_state_publisher`、`xacro`、`rviz2`
-- 僅 `whole_model.urdf.xacro` 需要：同一工作區內的 `zed2i_ros2_description` 與
-  `unitree_lidar_description`；`whole_robot.launch.py` 另外會從 `robot_playground`
+- 僅 `whole_model.urdf.xacro` 需要：同一工作區內的 `zed2i_ros2_description`；`whole_robot.launch.py` 另外會從 `robot_playground`
   讀取預設的 RViz 設定
 
 ## 安裝
@@ -31,7 +30,7 @@ source install/setup.bash
 # 僅 RVR 底盤，並開啟 RViz
 ros2 launch sphero_rvr_description sphero_rrvr_model.launch.py
 
-# 完整平台（RVR + 外殼 + 光達 + ZED 2i）；RViz 預設關閉
+# 完整平台（RVR + 外殼 + ZED 2i）；RViz 預設關閉
 ros2 launch sphero_rvr_description whole_robot.launch.py enable_rviz2:=true
 ```
 
@@ -51,7 +50,8 @@ colcon test --packages-select sphero_rvr_description
 colcon test-result --verbose
 ```
 
-目前僅有 `ament_lint_common` 檢查；現有啟動檔無法通過 flake8，將於任務群組 7 中整個替換，
+目前僅有 `ament_lint_common` 檢查。已知問題（將於任務群組 7 修正）：完整平台模型目前無法解析
+（ZED 2i 是以 `zed2i_camera_link` 而非其根連結 `zed2i_base_link` 接上）；此外，現有啟動檔無法通過 flake8，將於任務群組 7 中整個替換，
 並同時加入模型測試（xacro 展開、`check_urdf`、輪軸方向、後端選擇）。
 
 ## 專案結構
@@ -61,11 +61,11 @@ launch/
   sphero_rrvr_model.launch.py   在 RViz 中顯示 RVR 底盤
   whole_robot.launch.py         完整平台
   single_robot_test_view.rviz
-meshes/                         STL 網格檔（底盤、輪子、外殼、光達）
+meshes/                         STL 網格檔（底盤、輪子、外殼）
 model/
   sphero_rvr.urdf.xacro         RVR 底盤、輪子、Gazebo Sim 差速驅動外掛
   housing.urdf.xacro            感測器外殼
-  whole_model.urdf.xacro        RVR + 外殼 + 光達 + ZED 2i
+  whole_model.urdf.xacro        RVR + 外殼 + ZED 2i
   materials.urdf                顏色定義
 ```
 
