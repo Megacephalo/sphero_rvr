@@ -33,6 +33,11 @@ set_target_properties(${PROJECT_NAME} PROPERTIES POSITION_INDEPENDENT_CODE ON)
 find_package(Threads REQUIRED)
 target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads)
 
+# Opt-in hardware-in-the-loop smoke test (needs the robot; not part of colcon test).
+add_executable(rvr_hil_smoke tools/rvr_hil_smoke.cpp)
+target_link_libraries(rvr_hil_smoke ${PROJECT_NAME})
+install(TARGETS rvr_hil_smoke DESTINATION lib/${PROJECT_NAME})
+
 install(DIRECTORY include/ DESTINATION include/${PROJECT_NAME})
 install(TARGETS ${PROJECT_NAME} EXPORT export_${PROJECT_NAME}
   ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION bin)
