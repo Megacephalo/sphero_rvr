@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.8)
+cmake_minimum_required(VERSION 3.10)
 project(sphero_rvr_core)
 
 # This package must stay free of ROS runtime dependencies (see openspec design D1).
