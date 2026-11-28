@@ -52,6 +52,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
 - [x] 5.11 Motor stall/fault notification enable and dispatch
 - [x] 5.12 I/O thread and non-blocking snapshot
+- [ ] 5.14 `io_thread_priority`: SCHED_FIFO on the I/O thread, refusal tolerated, range checked
 - [x] 5.13 **[robot]** Opt-in hardware-in-the-loop smoke test: connect, stream encoders 5 s, drive 0.1 m/s for 1 s, stop
 
 ## 6. Hardware plugin (`sphero_rvr_hardware`, spec `rvr-hardware-interface`)
@@ -65,6 +66,8 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 6.7 Stale data, I/O error and motor fault → `ERROR`; stall logged only
 - [x] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
 - [x] 6.9 pluginlib export and load test
+- [ ] 6.10 `io_thread_priority` hardware parameter, warning when refused; description sets 60 for `real`
+- [ ] 6.11 **[robot]** Verify on the dev kit that the controller loop and the I/O thread run as SCHED_FIFO
 
 ## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
 

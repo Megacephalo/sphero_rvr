@@ -167,3 +167,26 @@ snapshot that never blocks on serial I/O.
 #### Scenario: Snapshot read does not block on I/O
 - **WHEN** the fake transport blocks a read for 500 ms
 - **THEN** a concurrent call to read the latest snapshot returns in under 1 ms
+
+### Requirement: Real-time priority for the I/O thread
+The client SHALL accept an `io_thread_priority` setting (0 = normal scheduling, 1–99 =
+`SCHED_FIFO` priority). When it is non-zero the client SHALL apply it to its I/O thread on
+connect; if the operating system refuses, the client SHALL keep running with normal scheduling
+and report that the thread is not real-time. Out-of-range values SHALL make `connect()` fail
+with an invalid-argument error before the transport is opened.
+
+#### Scenario: Normal scheduling by default
+- **WHEN** the client connects with `io_thread_priority` 0
+- **THEN** `io_thread_realtime()` is false and the connection succeeds
+
+#### Scenario: Priority granted
+- **WHEN** the process may use real-time priorities (RLIMIT_RTPRIO >= 60) and the client connects with `io_thread_priority` 60
+- **THEN** `io_thread_realtime()` is true and the I/O thread runs with `SCHED_FIFO` priority 60
+
+#### Scenario: Priority refused
+- **WHEN** the operating system refuses the requested priority
+- **THEN** the connection still succeeds and `io_thread_realtime()` is false
+
+#### Scenario: Out-of-range priority
+- **WHEN** the client connects with `io_thread_priority` 150
+- **THEN** `connect()` fails with an invalid-argument error and the transport is not opened

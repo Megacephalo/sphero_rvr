@@ -109,3 +109,26 @@ whole lifecycle, `read()` and `write()` are unit-tested against a fake client.
 #### Scenario: Plugin tested with fake client
 - **WHEN** the plugin unit tests run on a machine without a serial device
 - **THEN** all lifecycle, read and write tests pass
+
+### Requirement: I/O thread priority parameter
+The plugin SHALL accept the hardware parameter `io_thread_priority` (integer 0–99, default 0)
+and pass it to the RVR client. When a non-zero priority is requested but not granted, the plugin
+SHALL log a warning naming the required `rtprio` limit and continue. The robot description SHALL
+set `io_thread_priority` to 60 for the `real` backend, above the controller manager's loop
+priority (50), so that encoder data is never starved by the control loop.
+
+#### Scenario: Priority passed to the device
+- **WHEN** the plugin is initialised with `io_thread_priority` 60
+- **THEN** the device is created with I/O thread priority 60
+
+#### Scenario: Default is normal scheduling
+- **WHEN** `io_thread_priority` is not given
+- **THEN** the device is created with I/O thread priority 0
+
+#### Scenario: Out-of-range value
+- **WHEN** `io_thread_priority` is 120
+- **THEN** `on_init` returns `ERROR`
+
+#### Scenario: Refused priority is not fatal
+- **WHEN** priority 60 is requested and the device reports that its I/O thread is not real-time
+- **THEN** `on_configure` returns `SUCCESS`

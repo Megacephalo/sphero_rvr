@@ -92,3 +92,11 @@ replaced by newly written launch files, and the package SHALL pass `ament_lint_c
 #### Scenario: Display launch works with the base model only
 - **WHEN** the new display launch file is started with `rviz:=false` in a launch_testing test
 - **THEN** `robot_state_publisher` publishes `/robot_description` containing `base_link`
+
+### Requirement: Real-time I/O priority on the real robot
+The `real` backend's `<hardware>` block SHALL set `io_thread_priority` from the xacro argument
+`io_thread_priority` (default 60).
+
+#### Scenario: Default priority in the description
+- **WHEN** the model is expanded with `hardware:=real`
+- **THEN** the `<hardware>` block contains `<param name="io_thread_priority">60</param>`
