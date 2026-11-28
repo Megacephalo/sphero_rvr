@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>Launch files, controller and EKF configuration, and calibration tools for the Sphero RVR.</description>
   <maintainer email="charly.charlongo@gmail.com">charlyhuang</maintainer>
-  <license>TODO: License declaration</license>
+  <license>GPLv3</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

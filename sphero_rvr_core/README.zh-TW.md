@@ -35,3 +35,7 @@ src/                        實作
 test/                       GoogleTest 單元測試
 test/fixtures/              從官方 SDK 擷取的序列封包基準資料
 ```
+
+## 授權
+
+GNU 通用公眾授權條款第 3 版（GPLv3），詳見 [LICENSE](../LICENSE)。

@@ -70,8 +70,16 @@ sphero_rvr/
 2. 每個任務依 RED → GREEN → REFACTOR 實作，每個任務一個聚焦的 commit。
 3. 完成的變更以 `openspec archive <change>` 歸檔。
 
+## 授權
+
+本儲存庫以 GNU 通用公眾授權條款第 3 版（GPLv3）授權，詳見 [LICENSE](LICENSE)。
+`sphero_rvr_description` 衍生自以 GPLv3 授權的模型（見下方），因此必須採用 GPLv3。
+
+本專案為獨立專案，與 Sphero, Inc. 無任何關係，亦未獲其背書。「Sphero」與「RVR」僅用於說明相容性。
+本儲存庫不包含專有的 Sphero SDK，也未複製任何 SDK 原始碼；選用的特性量測工具會使用您本機自行安裝的 SDK。
+
 ## 致謝
 
-通訊協定的實作以官方
-[Sphero RVR SDK](https://github.com/sphero-inc/sphero-sdk-raspberrypi-python) 的行為為準。
+通訊協定為獨立實作，參考官方
+[Sphero RVR SDK](https://github.com/sphero-inc/sphero-sdk-raspberrypi-python) 的可觀察行為。
 機器人模型源自 [ROS Sphero RVR](https://git.uibk.ac.at/informatik/stair/ros-sphero-rvr)。

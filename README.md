@@ -72,8 +72,18 @@ sphero_rvr/
 2. Each task is implemented RED → GREEN → REFACTOR, one focused commit per task.
 3. Completed changes are archived with `openspec archive <change>`.
 
+## License
+
+This repository is licensed under the GNU General Public License v3 — see [LICENSE](LICENSE).
+`sphero_rvr_description` must be GPLv3 because it is derived from a GPLv3 model (see below).
+
+This project is independent and not affiliated with or endorsed by Sphero, Inc. "Sphero" and
+"RVR" are used only to describe compatibility. The proprietary Sphero SDK is not included and
+no SDK source code is copied; the optional characterisation tool uses your own local SDK
+installation.
+
 ## Acknowledgements
 
-The protocol implementation follows the behaviour of the official
+The protocol is implemented independently, using the observable behaviour of the official
 [Sphero RVR SDK](https://github.com/sphero-inc/sphero-sdk-raspberrypi-python). The robot
 model is derived from [ROS Sphero RVR](https://git.uibk.ac.at/informatik/stair/ros-sphero-rvr).

@@ -36,3 +36,7 @@ tools/             characterisation and calibration scripts (opt-in, need the ro
 test/              launch and tool tests
 doc/validation/    validation reports
 ```
+
+## License
+
+GNU General Public License v3 — see [LICENSE](../LICENSE).

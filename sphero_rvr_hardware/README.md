@@ -34,3 +34,7 @@ include/sphero_rvr_hardware/   public headers
 src/                            plugin implementation
 test/                           unit tests with a fake RVR client
 ```
+
+## License
+
+GNU General Public License v3 — see [LICENSE](../LICENSE).

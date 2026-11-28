@@ -36,3 +36,7 @@ tools/             特性量測與校正腳本（需手動執行，需要機器�
 test/              啟動檔與工具測試
 doc/validation/    驗證報告
 ```
+
+## 授權
+
+GNU 通用公眾授權條款第 3 版（GPLv3），詳見 [LICENSE](../LICENSE)。

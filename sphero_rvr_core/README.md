@@ -35,3 +35,7 @@ src/                        implementation
 test/                       GoogleTest unit tests
 test/fixtures/              golden serial frames captured from the official SDK
 ```
+
+## License
+
+GNU General Public License v3 — see [LICENSE](../LICENSE).

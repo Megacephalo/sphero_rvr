@@ -5,7 +5,7 @@
   <version>0.0.0</version>
   <description>ros2_control SystemInterface plugin for the Sphero RVR, built on sphero_rvr_core.</description>
   <maintainer email="charly.charlongo@gmail.com">charlyhuang</maintainer>
-  <license>TODO: License declaration</license>
+  <license>GPLv3</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
