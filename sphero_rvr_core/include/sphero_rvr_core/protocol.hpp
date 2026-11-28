@@ -50,4 +50,35 @@ Result<std::vector<uint8_t>> unescape(const std::vector<uint8_t> & data);
 /// Framed, escaped bytes ready to write to the wire.
 std::vector<uint8_t> encode(const Packet & packet);
 
+/// Parse an unescaped, checksum-validated body (the trailing checksum byte included).
+Result<Packet> parse_body(const std::vector<uint8_t> & body);
+
+/// Name of a response error code, e.g. "bad_data_value"; unknown codes as "unknown(0x42)".
+std::string error_name(uint8_t code);
+
+/// Incremental decoder: accepts bytes in any chunking, emits each valid packet once and
+/// resynchronises on the next SOP after framing, checksum or header errors.
+class FrameDecoder
+{
+public:
+  explicit FrameDecoder(std::size_t max_frame_length = 512);
+
+  std::vector<Packet> feed(const uint8_t * data, std::size_t size);
+  std::vector<Packet> feed(const std::vector<uint8_t> & data) {return feed(data.data(), data.size());}
+
+  std::size_t checksum_errors() const {return checksum_errors_;}
+  std::size_t framing_errors() const {return framing_errors_;}
+  std::size_t header_errors() const {return header_errors_;}
+
+private:
+  void finish(std::vector<Packet> & out);
+
+  std::size_t max_frame_length_;
+  bool in_frame_ = false;
+  std::vector<uint8_t> buffer_;
+  std::size_t checksum_errors_ = 0;
+  std::size_t framing_errors_ = 0;
+  std::size_t header_errors_ = 0;
+};
+
 }  // namespace sphero_rvr_core::protocol

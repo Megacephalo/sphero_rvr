@@ -86,4 +86,91 @@ std::vector<uint8_t> encode(const Packet & packet)
   return frame;
 }
 
+Result<Packet> parse_body(const std::vector<uint8_t> & body)
+{
+  if (body.size() < 5) {
+    return make_error(ErrorCode::kUnsupportedHeader, "truncated header");
+  }
+  const std::size_t end = body.size() - 1;  // exclude checksum
+  Packet p;
+  p.flags = body[0];
+  if (p.flags & kHasMoreFlags) {
+    return make_error(ErrorCode::kUnsupportedHeader, "extended flags are not supported");
+  }
+  std::size_t i = 1;
+  const std::size_t needed = 1 + ((p.flags & kHasTarget) ? 1 : 0) +
+    ((p.flags & kHasSource) ? 1 : 0) + 3 + ((p.flags & kIsResponse) ? 1 : 0);
+  if (end < needed) {
+    return make_error(ErrorCode::kUnsupportedHeader, "truncated header");
+  }
+  if (p.flags & kHasTarget) {p.target = body[i++];}
+  if (p.flags & kHasSource) {p.source = body[i++];}
+  p.did = body[i++];
+  p.cid = body[i++];
+  p.seq = body[i++];
+  if (p.flags & kIsResponse) {p.error = body[i++];}
+  p.payload.assign(body.begin() + static_cast<std::ptrdiff_t>(i),
+    body.begin() + static_cast<std::ptrdiff_t>(end));
+  return p;
+}
+
+std::string error_name(uint8_t code)
+{
+  static const char * const kNames[] = {
+    "success", "bad_did", "bad_cid", "not_yet_implemented", "restricted", "bad_data_length",
+    "failed", "bad_data_value", "busy", "bad_tid", "target_unavailable"};
+  if (code < sizeof(kNames) / sizeof(kNames[0])) {return kNames[code];}
+  static const char kHex[] = "0123456789abcdef";
+  return std::string("unknown(0x") + kHex[code >> 4] + kHex[code & 0x0F] + ")";
+}
+
+FrameDecoder::FrameDecoder(std::size_t max_frame_length)
+: max_frame_length_(max_frame_length) {}
+
+std::vector<Packet> FrameDecoder::feed(const uint8_t * data, std::size_t size)
+{
+  std::vector<Packet> out;
+  for (std::size_t k = 0; k < size; ++k) {
+    const uint8_t b = data[k];
+    if (b == kSop) {
+      if (in_frame_) {++framing_errors_;}
+      in_frame_ = true;
+      buffer_.clear();
+    } else if (!in_frame_) {
+      continue;
+    } else if (b == kEop) {
+      finish(out);
+      in_frame_ = false;
+    } else {
+      buffer_.push_back(b);
+      if (buffer_.size() > max_frame_length_) {
+        ++framing_errors_;
+        in_frame_ = false;
+      }
+    }
+  }
+  return out;
+}
+
+void FrameDecoder::finish(std::vector<Packet> & out)
+{
+  auto body = unescape(buffer_);
+  if (!body.ok() || body.value().size() < 5) {
+    ++framing_errors_;
+    return;
+  }
+  const auto & bytes = body.value();
+  const unsigned sum = std::accumulate(bytes.begin(), bytes.end(), 0U);
+  if ((sum & 0xFFU) != 0xFFU) {
+    ++checksum_errors_;
+    return;
+  }
+  auto packet = parse_body(bytes);
+  if (!packet.ok()) {
+    ++header_errors_;
+    return;
+  }
+  out.push_back(std::move(packet).value());
+}
+
 }  // namespace sphero_rvr_core::protocol

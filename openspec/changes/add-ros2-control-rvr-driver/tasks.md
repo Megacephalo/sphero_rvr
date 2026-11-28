@@ -26,9 +26,9 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 3.2 Checksum computation and validation
 - [x] 3.3 Escape/unescape including invalid escape sequences
 - [x] 3.4 Header flags model and packet encoder (target/source optional fields, response error byte)
-- [ ] 3.5 Incremental frame decoder: split reads, multiple frames, garbage, bad checksum, oversize frame, extended flags
-- [ ] 3.6 Error-code mapping including `unknown` with raw byte
-- [ ] 3.7 Golden-vector tests: encode and decode every fixture from 2.6 byte-exactly
+- [x] 3.5 Incremental frame decoder: split reads, multiple frames, garbage, bad checksum, oversize frame, extended flags
+- [x] 3.6 Error-code mapping including `unknown` with raw byte
+- [x] 3.7 Golden-vector tests: encode and decode every fixture from 2.6 byte-exactly
 
 ## 4. Serial transport (`sphero_rvr_core`, spec `rvr-serial-transport`)
 

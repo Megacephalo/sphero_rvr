@@ -37,6 +37,7 @@ if(BUILD_TESTING)
   set(CORE_TESTS
     test/test_bytes.cpp
     test/test_encoding.cpp
+    test/test_decoding.cpp
   )
   ament_add_gmock(test_${PROJECT_NAME} ${CORE_TESTS})
   target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
