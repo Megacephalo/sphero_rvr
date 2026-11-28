@@ -79,12 +79,12 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 8. Bringup (`sphero_rvr_bringup`, spec `rvr-bringup`)
 
-- [ ] 8.1 Shared calibration parameter file consumed by URDF and controllers
-- [ ] 8.2 `controllers.yaml`: `diff_drive_controller`, `joint_state_broadcaster`, `imu_sensor_broadcaster`, `cmd_vel_timeout`
-- [ ] 8.3 `rvr.launch.py` with `hardware`, `use_ekf`, `params_file`, `base_frame_id`; mock launch test (controllers active within 15 s)
-- [ ] 8.4 Mock motion test: 0.2 m/s for 2 s → `/odom` x ≈ 0.4 m
-- [ ] 8.5 Watchdog test: stop publishing `/cmd_vel` → wheel commands 0
-- [ ] 8.6 EKF configuration (2D, vx + vyaw from wheels, vyaw from IMU, IMU weighted higher) and single odom TF publisher test
+- [x] 8.1 Shared calibration parameter file consumed by URDF and controllers
+- [x] 8.2 `controllers.yaml`: `diff_drive_controller`, `joint_state_broadcaster`, `imu_sensor_broadcaster`, `cmd_vel_timeout`
+- [x] 8.3 `rvr.launch.py` with `hardware`, `use_ekf`, `params_file`, `prefix`; mock launch test (controllers active within 15 s)
+- [x] 8.4 Mock motion test: 0.2 m/s for 2 s → `/odom` x ≈ 0.4 m
+- [x] 8.5 Watchdog test: stop publishing `/cmd_vel` → wheel commands 0
+- [x] 8.6 EKF configuration (2D, vx + vyaw from wheels, vyaw from IMU, IMU weighted higher) and single odom TF publisher test
 
 ## 9. Calibration and validation (spec `rvr-odometry-validation`)
 

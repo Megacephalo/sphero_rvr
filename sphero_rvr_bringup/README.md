@@ -4,7 +4,7 @@
 
 Launch files, `ros2_control` controller and `robot_localization` EKF configuration, calibration and characterisation tools, and committed validation reports for the Sphero RVR.
 
-> **Status:** characterisation tool available; launch and configuration pending. See [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md).
+> **Status:** launch, controller and EKF configuration and characterisation tool available; on-robot validation pending. See [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md).
 
 ## Prerequisites
 
@@ -40,7 +40,25 @@ prints a JSON summary (sample count, interval p50/p95/max, CoreTime pairing skew
 
 ### Launch files
 
-Not available yet.
+```bash
+ros2 launch sphero_rvr_bringup rvr.launch.py                      # real robot — the robot moves on /cmd_vel
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock       # no hardware
+ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odometry only
+```
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `hardware` | `real` | `real` or `mock` (Gazebo / Isaac Sim start `controller_manager` themselves) |
+| `use_ekf` | `true` | run `robot_localization`; the EKF then owns `odom → base_link` |
+| `prefix` | empty | frame prefix; base frame is `<prefix>base_link` |
+| `port` | `/dev/ttyTHS1` | serial device |
+| `params_file` | `config/controllers.yaml` | controller parameters |
+| `ekf_file` | `config/ekf.yaml` | EKF parameters |
+| `calibration_file` | `sphero_rvr_description/config/calibration.yaml` | shared calibration |
+
+Topics: `/cmd_vel` (`geometry_msgs/Twist`, in), `/odom` (wheel odometry), `/odometry/filtered`
+(EKF), `/imu/data`, `/joint_states`, `/tf`. `diff_drive_controller` stops the wheels 0.5 s after
+the last `/cmd_vel`; the firmware stops them 250 ms after the last serial command.
 
 ## Running the tests
 
@@ -52,11 +70,13 @@ colcon test --packages-select sphero_rvr_bringup && colcon test-result --verbose
 ## Structure
 
 ```
-config/            controller, EKF and calibration parameters
+config/            controllers.yaml, ekf.yaml
+python/rvr_bringup launch helpers (calibration merging)
 launch/            launch files
 tools/             rvr_characterise Python package (opt-in, needs the robot)
 scripts/           ros2 run entry points
 test/characterise/ pytest suite for the tool
+test/bringup/      configuration tests; test_rvr_mock_launch.py runs the full stack with hardware:=mock
 test/              launch and tool tests
 doc/validation/    validation reports
 ```

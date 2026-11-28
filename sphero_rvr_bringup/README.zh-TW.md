@@ -4,7 +4,7 @@
 
 Sphero RVR 的啟動檔、`ros2_control` 控制器與 `robot_localization` EKF 設定、校正與特性量測工具，以及納入版本控制的驗證報告。
 
-> **狀態：** 特性量測工具已可使用；啟動檔與設定尚待完成。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
+> **狀態：** 啟動檔、控制器與 EKF 設定以及特性量測工具皆已可使用；實機驗證尚待完成。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
 
 ## 先決條件
 
@@ -38,7 +38,25 @@ CoreTime 配對時間差、錯誤計數）。**`straight`、`out-and-back`、`sp
 
 ### 啟動檔
 
-尚未提供。
+```bash
+ros2 launch sphero_rvr_bringup rvr.launch.py                      # 實體機器人 —— 收到 /cmd_vel 時機器人會移動
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock       # 無硬體
+ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪式里程計
+```
+
+| 參數 | 預設值 | 說明 |
+|---|---|---|
+| `hardware` | `real` | `real` 或 `mock`（Gazebo / Isaac Sim 會自行啟動 `controller_manager`） |
+| `use_ekf` | `true` | 啟動 `robot_localization`；此時由 EKF 發布 `odom → base_link` |
+| `prefix` | 空字串 | 座標框架前綴；base 框架為 `<prefix>base_link` |
+| `port` | `/dev/ttyTHS1` | 序列埠裝置 |
+| `params_file` | `config/controllers.yaml` | 控制器參數 |
+| `ekf_file` | `config/ekf.yaml` | EKF 參數 |
+| `calibration_file` | `sphero_rvr_description/config/calibration.yaml` | 共用校正檔 |
+
+話題：`/cmd_vel`（`geometry_msgs/Twist`，輸入）、`/odom`（輪式里程計）、`/odometry/filtered`（EKF）、
+`/imu/data`、`/joint_states`、`/tf`。`diff_drive_controller` 會在最後一則 `/cmd_vel` 0.5 秒後停止輪子；
+韌體則在最後一道序列指令 250 ms 後停止馬達。
 
 ## 執行測試
 
@@ -50,11 +68,13 @@ colcon test --packages-select sphero_rvr_bringup && colcon test-result --verbose
 ## 結構
 
 ```
-config/            控制器、EKF 與校正參數
+config/            controllers.yaml、ekf.yaml
+python/rvr_bringup 啟動輔助函式（合併校正值）
 launch/            啟動檔
 tools/             rvr_characterise Python 套件（需手動執行，需要機器人）
 scripts/           ros2 run 進入點
 test/characterise/ 工具的 pytest 測試
+test/bringup/      設定檔測試；test_rvr_mock_launch.py 以 hardware:=mock 執行完整堆疊
 test/              啟動檔與工具測試
 doc/validation/    驗證報告
 ```

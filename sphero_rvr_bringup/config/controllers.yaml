@@ -1,0 +1,51 @@
+# ros2_control controllers for the Sphero RVR. wheel_radius / wheel_separation are filled in at
+# launch from sphero_rvr_description/config/calibration.yaml (see rvr_bringup.params), and
+# enable_odom_tf is set to "not use_ekf" so exactly one node publishes odom -> base_link.
+controller_manager:
+  ros__parameters:
+    update_rate: 50  # Hz; encoder data arrives at ~24.5 Hz
+
+    diff_drive_controller:
+      type: diff_drive_controller/DiffDriveController
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+    imu_sensor_broadcaster:
+      type: imu_sensor_broadcaster/IMUSensorBroadcaster
+
+diff_drive_controller:
+  ros__parameters:
+    left_wheel_names: [left_wheel_joint]
+    right_wheel_names: [right_wheel_joint]
+    wheels_per_side: 1
+    wheel_separation: 0.18   # overwritten from the calibration file
+    wheel_radius: 0.033      # overwritten from the calibration file
+    base_frame_id: base_link
+    odom_frame_id: odom
+    tf_frame_prefix_enable: false
+    enable_odom_tf: true     # overwritten: false when the EKF runs
+    open_loop: false
+    position_feedback: true
+    publish_rate: 25.0
+    use_stamped_vel: false
+    cmd_vel_timeout: 0.5
+    velocity_rolling_window_size: 2
+    # [x y z roll pitch yaw]; yaw rate is unreliable on skid-steer tracks, hence the large value.
+    pose_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.05]
+    twist_covariance_diagonal: [0.001, 0.001, 1000000.0, 1000000.0, 1000000.0, 0.05]
+    linear.x.has_velocity_limits: true
+    linear.x.max_velocity: 1.0
+    linear.x.min_velocity: -1.0
+    linear.x.has_acceleration_limits: true
+    linear.x.max_acceleration: 1.0
+    linear.x.min_acceleration: -1.0
+    angular.z.has_velocity_limits: true
+    angular.z.max_velocity: 4.0
+    angular.z.min_velocity: -4.0
+
+imu_sensor_broadcaster:
+  ros__parameters:
+    sensor_name: imu
+    frame_id: imu_link
+    static_covariance_orientation: [0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01]
+    static_covariance_angular_velocity: [0.0005, 0.0, 0.0, 0.0, 0.0005, 0.0, 0.0, 0.0, 0.0005]
+    static_covariance_linear_acceleration: [0.01, 0.0, 0.0, 0.0, 0.01, 0.0, 0.0, 0.0, 0.01]

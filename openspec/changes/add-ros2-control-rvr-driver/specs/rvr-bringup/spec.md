@@ -4,7 +4,8 @@
 `sphero_rvr_bringup` SHALL provide `rvr.launch.py` that starts `robot_state_publisher`,
 `controller_manager` (`ros2_control_node`), and spawns `joint_state_broadcaster`,
 `imu_sensor_broadcaster` and `diff_drive_controller`, with launch arguments `hardware`
-(default `real`), `use_ekf` (default `true`) and `params_file`.
+(default `real`), `use_ekf` (default `true`), `prefix`, `port`, `params_file`, `ekf_file` and
+`calibration_file`.
 
 #### Scenario: Mock bringup comes up
 - **WHEN** `rvr.launch.py hardware:=mock` is launched in a launch_testing test
@@ -12,7 +13,7 @@
 
 ### Requirement: Standard topics and frames
 In every backend the stack SHALL accept velocity commands on `/cmd_vel`, publish wheel
-odometry on `/odom` (`nav_msgs/Odometry`, frame `odom` → child = the model's base frame, launch argument `base_frame_id`), joint states on
+odometry on `/odom` (`nav_msgs/Odometry`, frame `odom` → child = the model's base frame `<prefix>base_link`, launch argument `prefix`), joint states on
 `/joint_states`, IMU data on `/imu/data` (frame = the model's IMU frame), and, when `use_ekf` is true,
 fused odometry on `/odometry/filtered`. Exactly one node SHALL publish the `odom` → base-frame
 transform: the EKF when `use_ekf` is true, otherwise `diff_drive_controller`.
