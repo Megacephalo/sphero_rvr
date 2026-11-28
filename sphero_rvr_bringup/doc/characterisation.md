@@ -4,8 +4,8 @@ Date: 2026-11-28 · Host: Jetson Orin dev kit, `/dev/ttyTHS1` @ 115200 · Tool:
 `rvr_characterise` (standalone, commit `abab0fd` and later) · Raw data kept outside the
 repository (`~/ros2_ws/legacy/rvr_char_data/` on the development host).
 
-> **Test condition:** the robot was **lifted off the floor** (tracks spinning freely) during
-> all runs. Evidence: gyroscope Z stayed at exactly 0 °/s and IMU yaw at −0.15 ° during
+> **Test condition:** the chassis was **deliberately suspended in the air** for these bench
+> tests (tracks spinning freely). The sensors confirm it: gyroscope Z stayed at exactly 0 °/s and IMU yaw at −0.15 ° during
 > in-place "spins" whose track travel corresponds to ≈ 378 °; no forward-acceleration pulse
 > on 0 → 0.3 m/s starts and stops; constant ≈ 7 ° static tilt. Results that depend only on the
 > encoders and the firmware are valid; anything needing ground contact is deferred.
