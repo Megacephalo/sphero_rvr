@@ -22,7 +22,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 3. Protocol (`sphero_rvr_core`, spec `rvr-serial-protocol`)
 
-- [ ] 3.1 Big-endian pack/unpack helpers for u8/u16/u32/i8/i16/i32/float32, with out-of-range errors
+- [x] 3.1 Big-endian pack/unpack helpers for u8/u16/u32/i8/i16/i32/float32, with out-of-range errors
 - [ ] 3.2 Checksum computation and validation
 - [ ] 3.3 Escape/unescape including invalid escape sequences
 - [ ] 3.4 Header flags model and packet encoder (target/source optional fields, response error byte)
