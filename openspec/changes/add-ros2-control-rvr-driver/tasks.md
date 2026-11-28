@@ -68,14 +68,14 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
 
-- [ ] 7.1 pytest harness: expand xacro per backend, run `check_urdf`, parse with urdfdom/`xml.etree`
+- [x] 7.1 pytest harness: expand xacro per backend, run `check_urdf`, parse with urdfdom/`xml.etree`
 - [x] 7.2 Valid `<inertial>` blocks with `<mass>` on every link (resolves Q5)
-- [ ] 7.3 ROS-compliant frame names with `prefix` argument, `base_link`, `imu_link`; sweep and update consumers in this workspace
-- [ ] 7.4 Wheel joint axes and origins fixed so positive rotation drives +x (resolves Q4); rear wheels mimic front
-- [ ] 7.5 `<ros2_control>` block with `hardware` backend argument and allowed-values check
-- [ ] 7.6 Hardware parameters from the shared calibration file
-- [ ] 7.7 Move Gazebo plugins into a `gazebo` backend xacro using `gz_ros2_control`; base model has no `<gazebo>` elements
-- [ ] 7.8 Replace the legacy launch files with newly written, lint-clean ones (display launch with `rviz` argument); description package passes `ament_lint_common`
+- [x] 7.3 ROS-compliant frame names with `prefix` argument, `base_link`, `imu_link`; sweep and update consumers in this workspace
+- [x] 7.4 Wheel joint axes and origins fixed so positive rotation drives +x (resolves Q4); rear wheels mimic front
+- [x] 7.5 `<ros2_control>` block with `hardware` backend argument and allowed-values check
+- [x] 7.6 Hardware parameters from the shared calibration file
+- [x] 7.7 Move Gazebo plugins into a `gazebo` backend xacro using `gz_ros2_control`; base model has no `<gazebo>` elements
+- [x] 7.8 Replace the legacy launch files with newly written, lint-clean ones (display launch with `rviz` argument); description package passes `ament_lint_common`
 
 ## 8. Bringup (`sphero_rvr_bringup`, spec `rvr-bringup`)
 

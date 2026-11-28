@@ -12,7 +12,7 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 
 install(
-  DIRECTORY config launch meshes model
+  DIRECTORY config launch meshes model rviz
   DESTINATION share/${PROJECT_NAME}
 )
 
@@ -30,6 +30,8 @@ if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(test_model_inertials test/test_model_inertials.py)
   ament_add_pytest_test(test_model_structure test/test_model_structure.py)
+  find_package(launch_testing_ament_cmake REQUIRED)
+  add_launch_test(test/test_display_launch.py TIMEOUT 60)
 endif()
 
 ament_package()

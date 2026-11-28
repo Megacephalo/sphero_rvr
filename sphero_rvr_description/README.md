@@ -5,16 +5,18 @@
 URDF/xacro model and meshes of the Sphero RVR / RVR+ tracked robot, plus the complete sensor
 platform used in this project (RVR base, housing, ZED 2i camera).
 
-> **Status:** being reworked by the OpenSpec change
-> [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/) (task group 7):
-> a `<ros2_control>` block with a selectable hardware backend, ROS-compliant frame names, valid
-> inertials, and new launch files. The description below reflects the current state.
+> **Status:** reworked by the OpenSpec change
+> [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/):
+> ROS-compliant frames, a `<ros2_control>` block with a selectable hardware backend, shared
+> calibration, valid inertials, and new launch files.
 
 ## Prerequisites
 
 - ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
-- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` in the same workspace; `whole_robot.launch.py` additionally reads its default RViz config from
-  `robot_playground`
+- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` in the same workspace
+- At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`),
+  `ros2_control` mock components (`mock`), `gz_ros2_control` (`gazebo`) or
+  `topic_based_ros2_control` (`isaac`)
 
 ## Installation
 
@@ -27,20 +29,40 @@ source install/setup.bash
 ## Running
 
 ```bash
-# RVR base only, with RViz
-ros2 launch sphero_rvr_description sphero_rrvr_model.launch.py
-
-# Full platform (RVR + housing + ZED 2i); RViz is off by default
-ros2 launch sphero_rvr_description whole_robot.launch.py enable_rviz2:=true
+ros2 launch sphero_rvr_description display.launch.py                  # RVR base in RViz
+ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + housing + ZED 2i
 ```
 
-`whole_robot.launch.py` arguments:
+| `display.launch.py` argument | Default | Meaning |
+|---|---|---|
+| `model` | `base` | `base` (RVR only) or `platform` (`whole_model.urdf.xacro`) |
+| `hardware` | `mock` | backend written into the description |
+| `prefix` | empty | frame/joint name prefix |
+| `rviz` | `true` | start RViz |
+| `rviz_config` | `rviz/display.rviz` | RViz configuration |
+
+### Model arguments (`sphero_rvr.urdf.xacro`)
 
 | Argument | Default | Meaning |
 |---|---|---|
-| `urdf_file` | `model/whole_model.urdf.xacro` | xacro file to expand |
-| `rviz_config` | `robot_playground/params/sphero_rvr_view.rviz` | RViz configuration |
-| `enable_rviz2` | `false` | start RViz |
+| `hardware` | `real` | `real` → `sphero_rvr_hardware/RvrSystemHardware`, `mock` → `mock_components/GenericSystem`, `gazebo` → `gz_ros2_control/GazeboSimSystem`, `isaac` → `topic_based_ros2_control/TopicBasedSystem`; anything else fails |
+| `prefix` | empty | prefix for every link and joint |
+| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation` |
+| `ticks_per_revolution`, `wheel_radius` | from the calibration file | overrides |
+| `port` | `/dev/ttyTHS1` | serial device (`real`) |
+| `controllers_file` | empty | controller parameters for `gz_ros2_control` (`gazebo`) |
+
+Frames: `base_link`, `imu_link`, `left_wheel_link`, `right_wheel_link` (driven, joints
+`left_wheel_joint`/`right_wheel_joint`), `rear_left_wheel_link`, `rear_right_wheel_link`
+(mimic joints), `housing_link`. Positive wheel rotation drives the robot towards +x.
+
+## Physical properties
+
+Masses are xacro properties: `base_mass` (0.80 kg) and `wheel_mass` (0.05 kg) in
+`sphero_rvr.urdf.xacro`, `housing_mass` (0.20 kg) in `housing.urdf.xacro`. The RVR total
+follows Sphero's published weight of about 1 kg; the split between parts and the housing mass
+are estimates — weigh the parts and update these values. Inertia tensors are computed from the
+collision geometry. Geometry-free links (`imu_link`) are pure frames without inertia.
 
 ## Running the tests
 
@@ -50,38 +72,29 @@ colcon test --packages-select sphero_rvr_description
 colcon test-result --verbose
 ```
 
-`test/test_model_inertials.py` checks that the RVR base and housing models parse with
-`check_urdf` and that every link has a physically valid inertial (positive mass, valid tensor,
-total RVR mass ≈ 1 kg, wheel inertia of a solid cylinder). Known issues, fixed in task group 7: the full
-platform model does not parse yet (the ZED 2i is attached by `zed2i_camera_link` instead of its
-root `zed2i_base_link`); and the current launch files fail flake8 and are
-replaced in task group 7, which also adds model tests (xacro expansion, `check_urdf`, joint
-axes, backend selection).
-
-## Physical properties
-
-Masses are xacro properties: `base_mass` (0.80 kg) and `wheel_mass` (0.05 kg) in
-`sphero_rvr.urdf.xacro`, `housing_mass` (0.20 kg) in `housing.urdf.xacro`. The RVR total
-follows Sphero's published weight of about 1 kg; the split between parts and the housing mass
-are estimates — weigh the parts and update these values. Inertia tensors are computed from the
-collision geometry.
+- `test/test_model_structure.py`: every backend expands and passes `check_urdf`, unknown
+  backends are rejected, interfaces are identical across backends, calibration propagates,
+  frame names and prefix, wheel axes, mimic joints, Gazebo isolation, full platform parses.
+- `test/test_model_inertials.py`: valid inertials, total mass ≈ 1 kg, wheel inertia.
+- `test/test_display_launch.py`: `display.launch.py` publishes `/robot_description`.
+- `ament_lint_common` (flake8, pep257, xmllint, …).
 
 ## Project structure
 
 ```
-launch/
-  sphero_rrvr_model.launch.py   RVR base in RViz
-  whole_robot.launch.py         full platform
-  single_robot_test_view.rviz
-meshes/                         STL meshes (base, wheels, housing)
+config/calibration.yaml              shared odometry calibration
+launch/display.launch.py             robot_state_publisher + joint_state_publisher + RViz
+meshes/                              STL meshes (base, wheels, housing)
 model/
-  sphero_rvr.urdf.xacro         RVR base, wheels, Gazebo Sim diff-drive plugin
-  housing.urdf.xacro            sensor housing
-  whole_model.urdf.xacro        RVR + housing + ZED 2i
-  inertials.xacro               solid box / wheel inertial macros
-  materials.urdf                colours
-test/
-  test_model_inertials.py       model and inertial tests
+  sphero_rvr.urdf.xacro              RVR base, wheels, imu_link
+  sphero_rvr.ros2_control.xacro      <ros2_control> block, backend selection
+  sphero_rvr.gazebo.xacro            gz_ros2_control + IMU sensor (hardware:=gazebo only)
+  housing.urdf.xacro                 sensor housing
+  whole_model.urdf.xacro             RVR + housing + ZED 2i
+  inertials.xacro                    solid box / wheel inertial macros
+  materials.urdf                     colours
+rviz/display.rviz
+test/                                pytest and launch tests
 ```
 
 ## License and acknowledgements
