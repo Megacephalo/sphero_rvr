@@ -32,11 +32,11 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 4. Serial transport (`sphero_rvr_core`, spec `rvr-serial-transport`)
 
-- [ ] 4.1 `Transport` interface and `FakeTransport` test double
-- [ ] 4.2 `PosixSerialTransport` open in raw 8N1 at configured baud, verified against a pseudo-terminal
-- [ ] 4.3 Missing-device and permission-denied errors (permission message mentions `dialout`)
-- [ ] 4.4 Bounded-time reads (timeout bounds) and full writes
-- [ ] 4.5 Disconnection reported as I/O error and `is_open == false`
+- [x] 4.1 `Transport` interface and `FakeTransport` test double
+- [x] 4.2 `PosixSerialTransport` open in raw 8N1 at configured baud, verified against a pseudo-terminal
+- [x] 4.3 Missing-device and permission-denied errors (permission message mentions `dialout`)
+- [x] 4.4 Bounded-time reads (timeout bounds) and full writes
+- [x] 4.5 Disconnection reported as I/O error and `is_open == false`
 
 ## 5. RVR client (`sphero_rvr_core`, spec `rvr-client`)
 

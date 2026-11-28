@@ -18,6 +18,7 @@ find_package(ament_cmake REQUIRED)
 set(CORE_SOURCES
   src/bytes.cpp
   src/protocol.cpp
+  src/serial_transport.cpp
 )
 
 add_library(${PROJECT_NAME} ${CORE_SOURCES})
@@ -38,9 +39,10 @@ if(BUILD_TESTING)
     test/test_bytes.cpp
     test/test_encoding.cpp
     test/test_decoding.cpp
+    test/test_transport.cpp
   )
   ament_add_gmock(test_${PROJECT_NAME} ${CORE_TESTS})
-  target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME})
+  target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME} util)
   target_compile_definitions(test_${PROJECT_NAME} PRIVATE
     SPHERO_RVR_FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/test/fixtures")
 endif()
