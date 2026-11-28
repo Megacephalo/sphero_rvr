@@ -50,6 +50,10 @@
   big-endian fields), and the SDK serves as an exact behavioural reference.
 - *Alternative*: a Python node that integrates odometry itself. Rejected: not `ros2_control`,
   higher jitter, and does not lead towards the C++ SDK port.
+- *Licensing*: the SDK is proprietary and forbids redistribution or modification, so the C++
+  implementation is written independently from protocol constants and captured byte traces;
+  no SDK source is copied or translated. This keeps the repository publishable under its own
+  open-source license.
 
 ### D3. Layering inside `sphero_rvr_core`
 ```
@@ -157,6 +161,10 @@ SDK on the dev kit; selected frames are committed as fixtures under
   multi-robot setups possible.
 - [Robot falls asleep during long idle periods] → keep-awake via periodic commands and wake on
   will-sleep notification.
+- [Sphero SDK licence forbids redistribution, modification, and use for competing products] →
+  no SDK code in the repository; characterisation tool imports the user's locally installed
+  SDK only; README states the project is unaffiliated with Sphero and uses "Sphero" and "RVR"
+  only to describe compatibility. Seek clarification from Sphero before any commercial use.
 - [`topic_based_ros2_control` availability on Humble] → `isaac` backend only needs to expand
   and parse in this change; runtime integration is a later change.
 

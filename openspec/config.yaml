@@ -25,6 +25,11 @@ context: |
   Reference implementation: the official Sphero RVR Python SDK
   (sphero-sdk-raspberrypi-python, sphero_sdk/common/protocol and sensors) is the
   behavioural reference for packet format and streaming services.
+  Licensing: the SDK is proprietary (Sphero SDK License Agreement, "Other/Proprietary
+  License"; no right to redistribute or modify it). Never copy, translate line-by-line, or
+  vendor SDK source code into this repository. Implement independently from observed behaviour
+  (protocol constants, captured byte traces). Only the opt-in characterisation tool may import
+  the SDK at runtime, from the user's own local installation; it must not be bundled.
 
   Engineering rules:
     - Strict TDD: every requirement scenario maps to at least one automated test written
