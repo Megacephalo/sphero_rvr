@@ -9,6 +9,10 @@ that `check_urdf` parses without errors; in particular every `<inertial>` elemen
 - **WHEN** the model is expanded with `hardware:=real`, `mock`, `gazebo` and `isaac` and each result is passed to `check_urdf`
 - **THEN** every invocation succeeds with no errors
 
+#### Scenario: Full platform parses
+- **WHEN** `whole_model.urdf.xacro` (RVR + housing + ZED 2i) is expanded and passed to `check_urdf`
+- **THEN** it parses with a single root link, the ZED 2i being attached through its own root link
+
 ### Requirement: Driven wheel joints
 The model SHALL declare one driven `continuous` joint per side (left and right), with the
 wheel rotation axis aligned to the base frame's lateral (y) axis such that positive joint

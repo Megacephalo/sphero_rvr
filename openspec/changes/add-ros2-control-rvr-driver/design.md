@@ -156,7 +156,7 @@ SDK on the dev kit; selected frames are committed as fixtures under
   characterisation.
 - [Firmware differences between RVR and RVR+] → golden vectors and characterisation are
   recorded on this unit's firmware; firmware version is recorded in the validation report.
-- [Renaming frames breaks existing consumers (`whole_model`, ZED, LiDAR, SLAM configs)] →
+- [Renaming frames breaks existing consumers (`whole_model`, ZED, SLAM configs)] →
   rename is listed in tasks with a sweep of consumers in this workspace; `prefix` keeps
   multi-robot setups possible.
 - [Robot falls asleep during long idle periods] → keep-awake via periodic commands and wake on
