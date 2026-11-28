@@ -4,7 +4,7 @@ import argparse
 import json
 import sys
 
-from . import commands as c
+from . import calibration, commands as c
 from .link import Link, RequestTimeout
 from .protocol import error_name
 from .session import Session
@@ -79,6 +79,18 @@ def parser():
     recording('straight', 'drive straight forward')
     recording('spin', 'rotate in place counter-clockwise')
     recording('timeout-check', 'send one drive command, then stop sending')
+
+    calib = sub.add_parser('calibrate', help='compute calibration from recordings (no robot)')
+    calib.add_argument('--out-and-back', nargs='+', required=True, metavar='CSV')
+    calib.add_argument('--straight', nargs='*', default=[], metavar='CSV:METRES',
+                       help='straight runs with the tape-measured distance')
+    calib.add_argument('--spin', nargs='*', default=[], metavar='CSV:TURNS',
+                       help='in-place spins with the externally counted number of turns')
+    calib.add_argument('--wheel-radius', type=float, default=0.033,
+                       help='nominal radius used when no straight runs are given')
+    calib.add_argument('--wheel-separation', type=float, default=0.18,
+                       help='nominal separation used when no spins are given')
+    calib.add_argument('--output', required=True)
     return ap
 
 
@@ -91,8 +103,34 @@ PROFILES = {
 }
 
 
+def _pairs(items):
+    out = []
+    for item in items:
+        path, _, value = item.rpartition(':')
+        out.append((path, float(value)))
+    return out
+
+
+def run_calibration(args):
+    tpm = calibration.ticks_per_metre_from_out_and_back(args.out_and_back)
+    tpr = calibration.ticks_per_revolution(tpm, args.wheel_radius)
+    radius = (calibration.effective_wheel_radius(_pairs(args.straight), tpr.value)
+              if args.straight else calibration.Estimate(args.wheel_radius, 0.0, 0))
+    try:
+        separation = (calibration.wheel_separation(_pairs(args.spin), tpm.value)
+                      if args.spin else calibration.Estimate(args.wheel_separation, 0.0, 0))
+    except calibration.NotOnFloor as exc:
+        print(f'error: {exc}', file=sys.stderr)
+        return 2
+    data = calibration.write_calibration(args.output, tpr, radius, separation)
+    print(json.dumps(data, indent=2))
+    return 0
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
+    if args.command == 'calibrate':
+        return run_calibration(args)
     import serial  # imported lazily so the pure modules stay testable without pyserial
     addr = c.Addressing(nordic=args.nordic, st=args.st, source=args.source)
     tap = open(args.tap, 'ab') if args.tap else None

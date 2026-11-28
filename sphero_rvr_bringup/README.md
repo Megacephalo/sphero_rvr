@@ -38,6 +38,20 @@ Global options: `--port` (default `/dev/ttyTHS1`), `--baud`, `--nordic`/`--st`/`
 prints a JSON summary (sample count, interval p50/p95/max, CoreTime pairing skew, error counts).
 **The robot moves** in `straight`, `out-and-back`, `spin` and `timeout-check`: clear the floor.
 
+Calibration (no robot needed; writes the shared calibration file):
+
+```bash
+ros2 run sphero_rvr_bringup rvr_characterise calibrate \
+  --out-and-back oab1.csv oab2.csv oab3.csv \
+  --straight run1.csv:2.00 run2.csv:2.00 \
+  --spin spin1.csv:1 spin2.csv:1 spin3.csv:1 \
+  --output ~/ros2_ws/src/sphero_rvr/sphero_rvr_description/config/calibration.yaml
+```
+
+`--straight` takes the tape-measured distance in metres, `--spin` the externally counted number
+of turns; both need the robot **on the floor**. A spin recorded with the chassis lifted is
+rejected ("not on the floor").
+
 ### Launch files
 
 ```bash

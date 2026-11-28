@@ -88,7 +88,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 9. Calibration and validation (spec `rvr-odometry-validation`)
 
-- [ ] 9.1 Calibration script computing tpr, wheel radius, wheel separation with trial statistics and the ground-contact check; pytest with recorded logs
+- [x] 9.1 Calibration script computing tpr, wheel radius, wheel separation with trial statistics and the ground-contact check; pytest with recorded logs
 - [ ] 9.2 **[robot]** Run calibration and commit the calibration file
 - [ ] 9.3 **[robot]** Straight-line accuracy: 5 × 2 m runs, mean error ≤ 0.04 m
 - [ ] 9.4 **[robot]** Heading accuracy: 5 × 360° in-place turns, fused error ≤ 5°, wheel-only error recorded

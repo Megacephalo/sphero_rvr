@@ -36,6 +36,19 @@ ros2 run sphero_rvr_bringup rvr_characterise timeout-check --seconds 2 --csv tim
 `--tap FILE`（附加含時間戳記的原始 TX/RX 封包）。每次記錄會輸出 JSON 摘要（樣本數、間隔 p50/p95/max、
 CoreTime 配對時間差、錯誤計數）。**`straight`、`out-and-back`、`spin` 與 `timeout-check` 會使機器人移動**，請先清出空間。
 
+校正（不需要機器人；會寫入共用的校正檔）：
+
+```bash
+ros2 run sphero_rvr_bringup rvr_characterise calibrate \
+  --out-and-back oab1.csv oab2.csv oab3.csv \
+  --straight run1.csv:2.00 run2.csv:2.00 \
+  --spin spin1.csv:1 spin2.csv:1 spin3.csv:1 \
+  --output ~/ros2_ws/src/sphero_rvr/sphero_rvr_description/config/calibration.yaml
+```
+
+`--straight` 接上以捲尺量得的距離（公尺），`--spin` 接上以外部參考計數的旋轉圈數；兩者都需要機器人
+**放在地面上**。在車體懸空時錄得的旋轉資料會被拒絕（「not on the floor」）。
+
 ### 啟動檔
 
 ```bash
