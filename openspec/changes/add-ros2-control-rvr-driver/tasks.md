@@ -1,0 +1,101 @@
+Every implementation task below follows RED → GREEN → REFACTOR: write the listed test(s) first,
+run them and confirm they fail for the right reason, implement the minimum to pass, refactor,
+then commit. Tasks marked **[robot]** need the physical RVR and are run on the dev kit.
+
+## 1. Repository layout and scaffolding
+
+- [ ] 1.1 Import `sphero_rvr_description` into `sphero_rvr/` with history (`git subtree`) and move the standalone checkout out of `ros2_ws/src`
+- [ ] 1.2 Scaffold `sphero_rvr_core` (ament_cmake, C++17, gtest/gmock wired, no ROS runtime deps, bilingual README)
+- [ ] 1.3 Scaffold `sphero_rvr_hardware` (ament_cmake, pluginlib export stub, gtest wired, bilingual README)
+- [ ] 1.4 Scaffold `sphero_rvr_bringup` (ament_cmake, `config/`, `launch/`, `tools/`, launch_testing wired, bilingual README)
+- [ ] 1.5 Add repository root README (English + Traditional Chinese) and a `colcon build`/`colcon test` smoke check that passes on an empty test suite
+
+## 2. Hardware characterisation (step 0)
+
+- [ ] 2.1 Write the Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise.py`) using the official SDK with a serial tap; unit-test its CSV writer and jitter statistics with pytest
+- [ ] 2.2 **[robot]** Record a stationary 10 s session at 33 ms: sample count, interval p50/p95/max, Encoders ↔ CoreTime skew (Q3)
+- [ ] 2.3 **[robot]** Direction and wrap check: forward/reverse 0.5 m legs; record per-side sign (Q1)
+- [ ] 2.4 **[robot]** Measure ticks per revolution (N marked revolutions per side) (Q1)
+- [ ] 2.5 **[robot]** Verify the firmware command timeout stops tank-drive SI commands (Q2)
+- [ ] 2.6 **[robot]** Capture raw serial traffic for wake, tank drive, timeout config, streaming configure/start/stop and data notifications; commit selected frames as golden fixtures under `sphero_rvr_core/test/fixtures/`
+- [ ] 2.7 Record findings in `sphero_rvr_bringup/doc/characterisation.md` and update design Open Questions
+
+## 3. Protocol (`sphero_rvr_core`, spec `rvr-serial-protocol`)
+
+- [ ] 3.1 Big-endian pack/unpack helpers for u8/u16/u32/i8/i16/i32/float32, with out-of-range errors
+- [ ] 3.2 Checksum computation and validation
+- [ ] 3.3 Escape/unescape including invalid escape sequences
+- [ ] 3.4 Header flags model and packet encoder (target/source optional fields, response error byte)
+- [ ] 3.5 Incremental frame decoder: split reads, multiple frames, garbage, bad checksum, oversize frame, extended flags
+- [ ] 3.6 Error-code mapping including `unknown` with raw byte
+- [ ] 3.7 Golden-vector tests: encode and decode every fixture from 2.6 byte-exactly
+
+## 4. Serial transport (`sphero_rvr_core`, spec `rvr-serial-transport`)
+
+- [ ] 4.1 `Transport` interface and `FakeTransport` test double
+- [ ] 4.2 `PosixSerialTransport` open in raw 8N1 at configured baud, verified against a pseudo-terminal
+- [ ] 4.3 Missing-device and permission-denied errors (permission message mentions `dialout`)
+- [ ] 4.4 Bounded-time reads (timeout bounds) and full writes
+- [ ] 4.5 Disconnection reported as I/O error and `is_open == false`
+
+## 5. RVR client (`sphero_rvr_core`, spec `rvr-client`)
+
+- [ ] 5.1 `Clock` interface and `FakeClock`; `Result<T, Error>` type
+- [ ] 5.2 `RequestTracker`: sequence allocation and wrap, `(did,cid,seq)` matching, device errors, timeouts
+- [ ] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
+- [ ] 5.4 `drive_tank_si` payload, clamping and NaN handling
+- [ ] 5.5 Command-timeout configuration on connect; stop on disconnect
+- [ ] 5.6 Streaming configuration (slot layout, 33 ms minimum, start/stop/clear)
+- [ ] 5.7 Stream decoding: Encoders raw int32, scaled attributes, truncated notifications
+- [ ] 5.8 Wrap-safe encoder deltas (forward and backward wrap)
+- [ ] 5.9 CoreTime reconstruction and host/robot timestamps
+- [ ] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
+- [ ] 5.11 Motor stall/fault notification enable and dispatch
+- [ ] 5.12 I/O thread and non-blocking snapshot
+- [ ] 5.13 **[robot]** Opt-in hardware-in-the-loop smoke test: connect, stream encoders 5 s, drive 0.1 m/s for 1 s, stop
+
+## 6. Hardware plugin (`sphero_rvr_hardware`, spec `rvr-hardware-interface`)
+
+- [ ] 6.1 Client factory injection and fake client for tests
+- [ ] 6.2 Parameter parsing, defaults and errors for missing/out-of-range values
+- [ ] 6.3 Joint/sensor validation (`side` parameter, exactly two joints) and exported interfaces
+- [ ] 6.4 Lifecycle: configure (connect / not-responding), activate (latch origin), deactivate (stop), cleanup/shutdown
+- [ ] 6.5 `read()`: position and velocity from ticks using robot time with host-time fallback; no new sample case
+- [ ] 6.6 `write()`: rad/s → m/s, non-finite → 0
+- [ ] 6.7 Stale data, I/O error and motor fault → `ERROR`; stall logged only
+- [ ] 6.8 IMU state interfaces populated from stream samples (units: rad/s, m/s², unit quaternion)
+- [ ] 6.9 pluginlib export and load test
+
+## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
+
+- [ ] 7.1 pytest harness: expand xacro per backend, run `check_urdf`, parse with urdfdom/`xml.etree`
+- [ ] 7.2 Valid `<inertial>` blocks with `<mass>` on every link (resolves Q5)
+- [ ] 7.3 ROS-compliant frame names with `prefix` argument, `base_link`, `imu_link`; sweep and update consumers in this workspace
+- [ ] 7.4 Wheel joint axes and origins fixed so positive rotation drives +x (resolves Q4); rear wheels mimic front
+- [ ] 7.5 `<ros2_control>` block with `hardware` backend argument and allowed-values check
+- [ ] 7.6 Hardware parameters from the shared calibration file
+- [ ] 7.7 Move Gazebo plugins into a `gazebo` backend xacro using `gz_ros2_control`; base model has no `<gazebo>` elements
+
+## 8. Bringup (`sphero_rvr_bringup`, spec `rvr-bringup`)
+
+- [ ] 8.1 Shared calibration parameter file consumed by URDF and controllers
+- [ ] 8.2 `controllers.yaml`: `diff_drive_controller`, `joint_state_broadcaster`, `imu_sensor_broadcaster`, `cmd_vel_timeout`
+- [ ] 8.3 `rvr.launch.py` with `hardware`, `use_ekf`, `params_file`, `base_frame_id`; mock launch test (controllers active within 15 s)
+- [ ] 8.4 Mock motion test: 0.2 m/s for 2 s → `/odom` x ≈ 0.4 m
+- [ ] 8.5 Watchdog test: stop publishing `/cmd_vel` → wheel commands 0
+- [ ] 8.6 EKF configuration (2D, vx + vyaw from wheels, vyaw from IMU, IMU weighted higher) and single odom TF publisher test
+
+## 9. Calibration and validation (spec `rvr-odometry-validation`)
+
+- [ ] 9.1 Calibration script computing tpr, wheel radius, wheel separation with trial statistics; pytest with recorded logs
+- [ ] 9.2 **[robot]** Run calibration and commit the calibration file
+- [ ] 9.3 **[robot]** Straight-line accuracy: 5 × 2 m runs, mean error ≤ 0.04 m
+- [ ] 9.4 **[robot]** Heading accuracy: 5 × 360° in-place turns, fused error ≤ 5°, wheel-only error recorded
+- [ ] 9.5 Set odometry and IMU covariances from measured errors
+- [ ] 9.6 Commit validation report `sphero_rvr_bringup/doc/validation/<date>.md`
+
+## 10. Documentation and deployment
+
+- [ ] 10.1 Update every package README (English and Traditional Chinese) with usage, parameters, topics and test commands
+- [ ] 10.2 Document dev-kit deployment (sync, `dialout`, UART enablement, build, launch)
+- [ ] 10.3 Update the root README project structure and migration notes from `sphero_rvr_ros2`
