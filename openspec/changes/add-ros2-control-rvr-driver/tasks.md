@@ -8,7 +8,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 1.2 Scaffold `sphero_rvr_core` (ament_cmake, C++17, gtest/gmock wired, no ROS runtime deps, bilingual README)
 - [x] 1.3 Scaffold `sphero_rvr_hardware` (ament_cmake, ros2_control/pluginlib dependencies, gtest wired, bilingual README; plugin export deferred to 6.9)
 - [x] 1.4 Scaffold `sphero_rvr_bringup` (ament_cmake, `config/`, `launch/`, `tools/`, launch_testing wired, bilingual README)
-- [ ] 1.5 Add repository root README (English + Traditional Chinese) and a `colcon build`/`colcon test` smoke check that passes on an empty test suite
+- [x] 1.5 Add repository root README (English + Traditional Chinese) and confirm `colcon build`/`colcon test` pass for the new packages (description lint is covered by 7.8)
 
 ## 2. Hardware characterisation (step 0)
 
@@ -75,6 +75,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [ ] 7.5 `<ros2_control>` block with `hardware` backend argument and allowed-values check
 - [ ] 7.6 Hardware parameters from the shared calibration file
 - [ ] 7.7 Move Gazebo plugins into a `gazebo` backend xacro using `gz_ros2_control`; base model has no `<gazebo>` elements
+- [ ] 7.8 Replace the legacy launch files with newly written, lint-clean ones (display launch with `rviz` argument); description package passes `ament_lint_common`
 
 ## 8. Bringup (`sphero_rvr_bringup`, spec `rvr-bringup`)
 

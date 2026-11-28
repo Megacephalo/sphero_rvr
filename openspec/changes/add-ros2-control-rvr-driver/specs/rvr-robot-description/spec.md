@@ -75,3 +75,16 @@ only for the corresponding backend, so that odometry in every backend is produce
 #### Scenario: Gazebo backend loads gz_ros2_control
 - **WHEN** the model is expanded with `hardware:=gazebo`
 - **THEN** it contains the `gz_ros2_control-system` plugin and no `gz-sim-diff-drive-system` plugin
+
+### Requirement: Launch files rewritten and lint-clean
+The legacy launch files (`sphero_rrvr_model.launch.py`, `whole_robot.launch.py`) SHALL be
+replaced by newly written launch files, and the package SHALL pass `ament_lint_common`
+(including flake8 and pep257) with no suppressed checks other than copyright.
+
+#### Scenario: Lint passes
+- **WHEN** `colcon test --packages-select sphero_rvr_description` runs
+- **THEN** all lint tests pass
+
+#### Scenario: Display launch works with the base model only
+- **WHEN** the new display launch file is started with `rviz:=false` in a launch_testing test
+- **THEN** `robot_state_publisher` publishes `/robot_description` containing `base_link`
