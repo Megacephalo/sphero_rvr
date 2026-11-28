@@ -3,9 +3,9 @@
 <package format="3">
   <name>sphero_rvr_description</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
+  <description>URDF/xacro model and meshes of the Sphero RVR robot and its sensor platform.</description>
   <maintainer email="charly.charlongo@gmail.com">charlyhuang</maintainer>
-  <license>TODO: License declaration</license>
+  <license>GPLv3</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 
