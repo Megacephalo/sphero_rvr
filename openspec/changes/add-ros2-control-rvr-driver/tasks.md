@@ -40,8 +40,8 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 5. RVR client (`sphero_rvr_core`, spec `rvr-client`)
 
-- [ ] 5.1 `Clock` interface and `FakeClock`; `Result<T, Error>` type
-- [ ] 5.2 `RequestTracker`: sequence allocation and wrap, `(did,cid,seq)` matching, device errors, timeouts
+- [x] 5.1 `Clock` interface and `FakeClock`; `Result<T, Error>` type
+- [x] 5.2 `RequestTracker`: sequence allocation and wrap, `(did,cid,seq)` matching, device errors, timeouts
 - [ ] 5.3 Processor addressing for power (Nordic) vs drive/sensor (ST) commands
 - [ ] 5.4 `drive_tank_si` payload, clamping and NaN handling
 - [ ] 5.5 Command-timeout configuration on connect; stop on disconnect

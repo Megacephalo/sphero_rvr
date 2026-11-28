@@ -19,6 +19,7 @@ set(CORE_SOURCES
   src/bytes.cpp
   src/protocol.cpp
   src/serial_transport.cpp
+  src/request_tracker.cpp
 )
 
 add_library(${PROJECT_NAME} ${CORE_SOURCES})
@@ -40,6 +41,7 @@ if(BUILD_TESTING)
     test/test_encoding.cpp
     test/test_decoding.cpp
     test/test_transport.cpp
+    test/test_request_tracker.cpp
   )
   ament_add_gmock(test_${PROJECT_NAME} ${CORE_TESTS})
   target_link_libraries(test_${PROJECT_NAME} ${PROJECT_NAME} util)
