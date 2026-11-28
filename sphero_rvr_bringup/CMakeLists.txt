@@ -2,17 +2,22 @@ cmake_minimum_required(VERSION 3.8)
 project(sphero_rvr_bringup)
 
 find_package(ament_cmake REQUIRED)
+find_package(ament_cmake_python REQUIRED)
+
+# Standalone characterisation tool (no Sphero SDK dependency), see openspec design D10.
+ament_python_install_package(rvr_characterise PACKAGE_DIR tools/rvr_characterise)
+install(PROGRAMS scripts/rvr_characterise DESTINATION lib/${PROJECT_NAME})
 
 install(
-  DIRECTORY config launch tools
+  DIRECTORY config launch
   DESTINATION share/${PROJECT_NAME}
 )
 
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   find_package(launch_testing_ament_cmake REQUIRED)
-  # Launch and tool tests are added per task in
-  # openspec/changes/add-ros2-control-rvr-driver/tasks.md
+  ament_add_pytest_test(test_characterise test/characterise
+    APPEND_ENV PYTHONPATH=${CMAKE_CURRENT_SOURCE_DIR}/tools)
 endif()
 
 ament_package()

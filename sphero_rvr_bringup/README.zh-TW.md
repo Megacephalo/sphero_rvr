@@ -4,7 +4,7 @@
 
 Sphero RVR 的啟動檔、`ros2_control` 控制器與 `robot_localization` EKF 設定、校正與特性量測工具，以及納入版本控制的驗證報告。
 
-> **狀態：** 目前僅有骨架。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
+> **狀態：** 特性量測工具已可使用；啟動檔與設定尚待完成。請參閱 [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/tasks.md)。
 
 ## 先決條件
 
@@ -17,6 +17,26 @@ cd ~/ros2_ws && colcon build --packages-up-to sphero_rvr_bringup
 ```
 
 ## 執行
+
+### 特性量測工具（`rvr_characterise`）
+
+獨立的工具（Python + `pyserial`，**不使用 Sphero SDK**），透過 UART 與 RVR 通訊，將編碼器計數、
+機器人時間（`CoreTime`）、韌體里程計（`Locator`）與 IMU 偏航角記錄為 CSV，並可在行駛時記錄。
+此工具需要實體機器人；`colcon test` 不會執行其中任何硬體指令。使用前請先停止其他佔用 UART 的驅動程式。
+
+```bash
+ros2 run sphero_rvr_bringup rvr_characterise probe                       # 檢查連線
+ros2 run sphero_rvr_bringup rvr_characterise record --seconds 10 --csv still.csv
+ros2 run sphero_rvr_bringup rvr_characterise out-and-back --speed 0.2 --drive-seconds 2.5 --seconds 6 --csv oab.csv
+ros2 run sphero_rvr_bringup rvr_characterise spin --speed 0.1 --drive-seconds 6 --seconds 8 --csv spin.csv
+ros2 run sphero_rvr_bringup rvr_characterise timeout-check --seconds 2 --csv timeout.csv
+```
+
+全域選項：`--port`（預設 `/dev/ttyTHS1`）、`--baud`、`--nordic`/`--st`/`--source`（定址位元組）、
+`--tap FILE`（附加含時間戳記的原始 TX/RX 封包）。每次記錄會輸出 JSON 摘要（樣本數、間隔 p50/p95/max、
+CoreTime 配對時間差、錯誤計數）。**`straight`、`out-and-back`、`spin` 與 `timeout-check` 會使機器人移動**，請先清出空間。
+
+### 啟動檔
 
 尚未提供。
 
@@ -32,7 +52,9 @@ colcon test --packages-select sphero_rvr_bringup && colcon test-result --verbose
 ```
 config/            控制器、EKF 與校正參數
 launch/            啟動檔
-tools/             特性量測與校正腳本（需手動執行，需要機器人）
+tools/             rvr_characterise Python 套件（需手動執行，需要機器人）
+scripts/           ros2 run 進入點
+test/characterise/ 工具的 pytest 測試
 test/              啟動檔與工具測試
 doc/validation/    驗證報告
 ```

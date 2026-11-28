@@ -12,7 +12,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 2. Hardware characterisation (step 0)
 
-- [ ] 2.1 Write the standalone Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise/`, stdlib + `pyserial` only, no Sphero SDK): pytest first for framing/escaping/checksum against the spec vectors, command payloads, notification decoding, CSV writer, jitter statistics, and a no-SDK-import check
+- [x] 2.1 Write the standalone Python characterisation tool (`sphero_rvr_bringup/tools/rvr_characterise/`, stdlib + `pyserial` only, no Sphero SDK): pytest first for framing/escaping/checksum against the spec vectors, command payloads, notification decoding, CSV writer, jitter statistics, and a no-SDK-import check
 - [ ] 2.2 **[robot]** Record a stationary 10 s session at 33 ms: sample count, interval p50/p95/max, Encoders ↔ CoreTime skew (Q3)
 - [ ] 2.3 **[robot]** Direction and wrap check: forward/reverse 0.5 m legs; record per-side sign (Q1)
 - [ ] 2.4 **[robot]** Measure ticks per revolution (N marked revolutions per side) (Q1)

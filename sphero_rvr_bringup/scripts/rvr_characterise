@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Run the standalone Sphero RVR characterisation tool."""
+
+import sys
+
+from rvr_characterise.cli import main
+
+sys.exit(main())
