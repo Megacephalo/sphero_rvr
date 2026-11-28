@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<!-- Inertial macros for homogeneous solids. Dimensions in metres, mass in kilograms. -->
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+
+  <!-- Solid box with edges x, y, z, centred at origin_xyz. -->
+  <xacro:macro name="box_inertial" params="mass x y z origin_xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${origin_xyz}" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (y*y + z*z) / 12.0}" ixy="0.0" ixz="0.0"
+               iyy="${mass * (x*x + z*z) / 12.0}" iyz="0.0"
+               izz="${mass * (x*x + y*y) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+  <!-- Solid cylinder of given radius and length whose axis is the link's y axis (wheel axle). -->
+  <xacro:macro name="wheel_inertial" params="mass radius length origin_xyz:='0 0 0'">
+    <inertial>
+      <origin xyz="${origin_xyz}" rpy="0 0 0"/>
+      <mass value="${mass}"/>
+      <inertia ixx="${mass * (3*radius*radius + length*length) / 12.0}" ixy="0.0" ixz="0.0"
+               iyy="${mass * radius * radius / 2.0}" iyz="0.0"
+               izz="${mass * (3*radius*radius + length*length) / 12.0}"/>
+    </inertial>
+  </xacro:macro>
+
+</robot>

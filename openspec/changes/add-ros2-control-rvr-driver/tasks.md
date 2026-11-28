@@ -69,7 +69,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 ## 7. Robot description (`sphero_rvr_description`, spec `rvr-robot-description`)
 
 - [ ] 7.1 pytest harness: expand xacro per backend, run `check_urdf`, parse with urdfdom/`xml.etree`
-- [ ] 7.2 Valid `<inertial>` blocks with `<mass>` on every link (resolves Q5)
+- [x] 7.2 Valid `<inertial>` blocks with `<mass>` on every link (resolves Q5)
 - [ ] 7.3 ROS-compliant frame names with `prefix` argument, `base_link`, `imu_link`; sweep and update consumers in this workspace
 - [ ] 7.4 Wheel joint axes and origins fixed so positive rotation drives +x (resolves Q4); rear wheels mimic front
 - [ ] 7.5 `<ros2_control>` block with `hardware` backend argument and allowed-values check

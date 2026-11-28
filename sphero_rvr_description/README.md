@@ -50,11 +50,21 @@ colcon test --packages-select sphero_rvr_description
 colcon test-result --verbose
 ```
 
-Only `ament_lint_common` checks exist today. Known issues, fixed in task group 7: the full
+`test/test_model_inertials.py` checks that the RVR base and housing models parse with
+`check_urdf` and that every link has a physically valid inertial (positive mass, valid tensor,
+total RVR mass ≈ 1 kg, wheel inertia of a solid cylinder). Known issues, fixed in task group 7: the full
 platform model does not parse yet (the ZED 2i is attached by `zed2i_camera_link` instead of its
 root `zed2i_base_link`); and the current launch files fail flake8 and are
 replaced in task group 7, which also adds model tests (xacro expansion, `check_urdf`, joint
 axes, backend selection).
+
+## Physical properties
+
+Masses are xacro properties: `base_mass` (0.80 kg) and `wheel_mass` (0.05 kg) in
+`sphero_rvr.urdf.xacro`, `housing_mass` (0.20 kg) in `housing.urdf.xacro`. The RVR total
+follows Sphero's published weight of about 1 kg; the split between parts and the housing mass
+are estimates — weigh the parts and update these values. Inertia tensors are computed from the
+collision geometry.
 
 ## Project structure
 
@@ -68,7 +78,10 @@ model/
   sphero_rvr.urdf.xacro         RVR base, wheels, Gazebo Sim diff-drive plugin
   housing.urdf.xacro            sensor housing
   whole_model.urdf.xacro        RVR + housing + ZED 2i
+  inertials.xacro               solid box / wheel inertial macros
   materials.urdf                colours
+test/
+  test_model_inertials.py       model and inertial tests
 ```
 
 ## License and acknowledgements

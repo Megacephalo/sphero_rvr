@@ -50,9 +50,16 @@ colcon test --packages-select sphero_rvr_description
 colcon test-result --verbose
 ```
 
-目前僅有 `ament_lint_common` 檢查。已知問題（將於任務群組 7 修正）：完整平台模型目前無法解析
+`test/test_model_inertials.py` 會檢查 RVR 底盤與外殼模型能通過 `check_urdf` 解析，且每個連結都具備
+物理上合理的慣性參數（質量為正、慣性張量有效、RVR 總質量約 1 kg、輪子慣性符合實心圓柱）。已知問題（將於任務群組 7 修正）：完整平台模型目前無法解析
 （ZED 2i 是以 `zed2i_camera_link` 而非其根連結 `zed2i_base_link` 接上）；此外，現有啟動檔無法通過 flake8，將於任務群組 7 中整個替換，
 並同時加入模型測試（xacro 展開、`check_urdf`、輪軸方向、後端選擇）。
+
+## 物理參數
+
+質量以 xacro 屬性定義：`sphero_rvr.urdf.xacro` 中的 `base_mass`（0.80 kg）與 `wheel_mass`
+（0.05 kg），以及 `housing.urdf.xacro` 中的 `housing_mass`（0.20 kg）。RVR 總質量依 Sphero 公布的
+約 1 kg 設定；各部件的分配與外殼質量為估計值，請秤重後更新。慣性張量由碰撞幾何形狀計算得出。
 
 ## 專案結構
 
@@ -66,7 +73,10 @@ model/
   sphero_rvr.urdf.xacro         RVR 底盤、輪子、Gazebo Sim 差速驅動外掛
   housing.urdf.xacro            感測器外殼
   whole_model.urdf.xacro        RVR + 外殼 + ZED 2i
+  inertials.xacro               實心長方體／輪子慣性巨集
   materials.urdf                顏色定義
+test/
+  test_model_inertials.py       模型與慣性測試
 ```
 
 ## 授權與致謝

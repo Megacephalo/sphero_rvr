@@ -189,7 +189,8 @@ SDK on the dev kit; selected frames are committed as fixtures under
   is used for velocity.
 - Q4. The current front-wheel joints use `rpy="0 90 0"` (radians), which looks like an intended
   90° rotation; the wheel-axis requirement forces this to be resolved.
-- Q5. Wheel and base masses for valid `<inertial>` blocks (the pending uncommitted edit lacks
-  `<mass>`). Measured or estimated values are needed.
+- Q5. Resolved with estimates: RVR ≈ 1 kg total (Sphero's published weight) split as base
+  0.80 kg + 4 × 0.05 kg wheels; housing 0.20 kg. Weigh the parts to refine. Note: the motors
+  use 20-pole magnetic encoders (SparkFun datasheet), a prior for Q1.
 - Q6. Acceptance thresholds (2 % distance, 5° fused heading) are initial values; revisit after
   characterisation if the hardware cannot meet them or easily exceeds them.

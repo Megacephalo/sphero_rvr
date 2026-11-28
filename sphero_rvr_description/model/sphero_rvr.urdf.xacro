@@ -2,6 +2,7 @@
 <robot name="Sphero_RVR+" xmlns:xacro="http://ros.org/wiki/xacro">
 
   <xacro:include filename="$(find sphero_rvr_description)/model/materials.urdf"/>
+  <xacro:include filename="$(find sphero_rvr_description)/model/inertials.xacro"/>
 
   <xacro:property name="robotname" value="Sphero_RVR+" />
   <xacro:property name="mesh_dir" value="meshes" />
@@ -9,14 +10,16 @@
   <xacro:property name="M_PI" value="3.1415926535897931" />
   <xacro:property name="velocity_scale_factor" value="1.0"/>
   <xacro:property name="mm_to_m" value="0.001"/>
-  <xacro:property name="mm2_to_m2" value="0.001"/>
-  <xacro:property name="gr_to_Kg" value="0.001"/>
-  <xacro:property name="negligible_mass" value="${200*gr_to_Kg}"/>
+
+  <!-- Physical properties. Sphero publishes the RVR weight as about 1 kg; the split between
+       body and wheels is an estimate until the parts are weighed. -->
+  <xacro:property name="base_mass" value="0.80"/>
+  <xacro:property name="wheel_mass" value="0.05"/>
+  <xacro:property name="wheel_radius" value="0.033"/>
+  <xacro:property name="wheel_width" value="0.03"/>
 
   <link name="${robotname}_base_link">
-    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
-            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
-    />
+    <xacro:box_inertial mass="${base_mass}" x="0.2" y="0.13" z="0.06" origin_xyz="0 0 0.04"/>
     <visual>
       <origin xyz="-0.017 -0.101 0.017" rpy="0 0 0"/>
       <geometry>
@@ -55,9 +58,7 @@
   </joint>
 
   <link name="${robotname}_wheel_fl_link">
-    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
-            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
-    />
+    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     <visual>
       <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
       <geometry>
@@ -74,9 +75,7 @@
   </link>
 
   <link name="${robotname}_wheel_rl_link">
-    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
-            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
-    />
+    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     <visual>
       <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
       <geometry>
@@ -116,9 +115,7 @@
   </joint>
 
   <link name="${robotname}_wheel_fr_link">
-    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
-            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
-    />
+    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     <visual>
       <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
       <geometry>
@@ -135,9 +132,7 @@
   </link>
 
   <link name="${robotname}_wheel_rr_link">
-    <inertia ixx="${negligible_mass * 100 * mm2_to_m2}" ixy="0.0" ixz="0.0" 
-            iyy="${negligible_mass * 100 * mm2_to_m2}" iyz="0.0" izz="${negligible_mass * 100 * mm2_to_m2}"
-    />
+    <xacro:wheel_inertial mass="${wheel_mass}" radius="${wheel_radius}" length="${wheel_width}"/>
     <visual>
       <origin xyz="-0.042 0 -0.033" rpy="0 0 0"/>
       <geometry>
@@ -164,7 +159,7 @@
 
       <!-- Wheel parameters -->
       <wheel_separation>0.18</wheel_separation>
-      <wheel_radius>0.033</wheel_radius>
+      <wheel_radius>${wheel_radius}</wheel_radius>
 
       <odom_topic>/odom</odom_topic>
       <tf_topic>/tf</tf_topic>
