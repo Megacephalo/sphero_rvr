@@ -52,7 +52,7 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 - [x] 5.10 Wake on connect, keep-alive, wake on will-sleep notification
 - [x] 5.11 Motor stall/fault notification enable and dispatch
 - [x] 5.12 I/O thread and non-blocking snapshot
-- [ ] 5.13 **[robot]** Opt-in hardware-in-the-loop smoke test: connect, stream encoders 5 s, drive 0.1 m/s for 1 s, stop
+- [x] 5.13 **[robot]** Opt-in hardware-in-the-loop smoke test: connect, stream encoders 5 s, drive 0.1 m/s for 1 s, stop
 
 ## 6. Hardware plugin (`sphero_rvr_hardware`, spec `rvr-hardware-interface`)
 

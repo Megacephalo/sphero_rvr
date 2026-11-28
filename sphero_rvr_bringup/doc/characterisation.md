@@ -82,3 +82,14 @@ One `drive_tank_si(0.2, 0.2)` after setting a 250 ms timeout, then silence: whee
 
 `sphero_rvr_core/test/fixtures/rvr_frames.txt`: 20 frames — every command used, its response,
 streaming notifications for slots 1–3, and real escape cases in both directions.
+
+## Bench validation of the C++ driver (chassis suspended)
+
+- `rvr_hil_smoke`: connects in 23–32 ms; 40.0 ms median encoder interval, IMU present, 0 decode
+  errors. With `--drive` (0.1 m/s, 1 s): left +731, right +753 ticks (≈ 0.095 m incl. ramp).
+- `rvr.launch.py hardware:=real`: all three controllers active; `/odom` and
+  `/odometry/filtered` at 25 Hz, `/imu/data` and `/joint_states` at 50 Hz; the EKF owns
+  `odom → base_link`.
+- `/cmd_vel` path: 0.1 m/s for 2 s → odom +0.245 m (= 2.5 s × 0.1 m/s; the controller holds the
+  last command for `cmd_vel_timeout` 0.5 s), yaw +0.45°; +0.5 rad/s for 2 s → odom yaw +70.8°
+  (expected 71.6°) with the left track reversing and the right advancing. Twist returns to 0.
