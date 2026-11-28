@@ -5,9 +5,9 @@
 Sphero RVR / RVR+ 履帶機器人的 ROS 2 軟體堆疊：以 C++ 撰寫的 `ros2_control` 驅動程式，
 負責控制左右履帶，並從 RVR 的編碼器計數回傳高精度的輪式里程計；另含機器人模型與啟動設定。
 
-> **狀態：** 規格待審核；各套件目前僅有骨架。實作將依照 OpenSpec 變更
-> [`add-ros2-control-rvr-driver`](openspec/changes/add-ros2-control-rvr-driver/)，
-> 以測試驅動開發（TDD）方式進行。
+> **狀態：** 已實作並通過測試（225 項自動化測試，於 Jetson Orin 上同樣通過）；已在實機上完成台架特性量測。
+> 里程計精度的地面驗證尚待進行。進度記錄於 OpenSpec 變更
+> [`add-ros2-control-rvr-driver`](openspec/changes/add-ros2-control-rvr-driver/)。
 
 ## 先決條件
 
@@ -34,12 +34,43 @@ source install/setup.bash
 
 ## 執行
 
-尚未提供。實作完成後（任務 8.x）：
-
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # 實體機器人
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # 實體機器人 —— 收到 /cmd_vel 會移動
 ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # 無硬體
+ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯示模型
 ```
+
+可用任何發布 `geometry_msgs/Twist` 至 `/cmd_vel` 的程式操控，例如
+`ros2 run teleop_twist_keyboard teleop_twist_keyboard`。輸出：`/odom`（輪式里程計）、
+`/odometry/filtered`（EKF）、`/imu/data`、`/joint_states`、`/tf`。各套件的 README 列出所有參數。
+
+## 部署到 Jetson Orin
+
+1. UART：RVR 接在 `/dev/ttyTHS1`（115200 8N1）。請確認沒有序列主控台佔用該埠
+   （`systemctl status nvgetty`），且使用者已加入 `dialout` 群組
+   （`sudo usermod -aG dialout $USER`，然後重新登入）。
+2. 取得程式碼並建置：
+   ```bash
+   cd ~/ros2_ws/src && git clone git@github.com:Megacephalo/sphero_rvr.git
+   cd ~/ros2_ws && rosdep install --from-paths src/sphero_rvr --ignore-src -y
+   colcon build --packages-up-to sphero_rvr_bringup && source install/setup.bash
+   ```
+3. 在不移動機器人的情況下檢查連線：
+   `ros2 run sphero_rvr_core rvr_hil_smoke`（應輸出 `PASS`）。
+4. 啟動：`ros2 launch sphero_rvr_bringup rvr.launch.py`。
+
+UART 同時只能由一個程式使用：請先停止舊的 `sphero_rvr_ros2` 節點（或任何 `rvr_characterise`）。
+
+## 從 `sphero_rvr_ros2` 遷移
+
+| 舊版 | 取代方式 |
+|---|---|
+| `ros2 run sphero_rvr_ros2 rvrp_node` | `ros2 launch sphero_rvr_bringup rvr.launch.py` |
+| 話題 `sphero/odom/unfiltered` | `/odom`（輪式里程計）或 `/odometry/filtered`（EKF） |
+| 話題 `sphero/imu` | `/imu/data` |
+| 參數 `port ID` | 啟動參數 `port`／硬體參數 `port` |
+| 參數 `cmd_vel topic` | `/cmd_vel`（需要時於啟動時重新映射） |
+| 座標框架 `Sphero_RVR+_*` | `base_link`、`imu_link`、`left_wheel_link` 等 |
 
 ## 執行測試
 
@@ -50,7 +81,8 @@ colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bri
 colcon test-result --verbose
 ```
 
-單元測試不需要硬體。需要實體機器人的測試須手動啟用，`colcon test` 永遠不會執行它們。
+單元測試不需要硬體；`sphero_rvr_bringup` 也會以 mock 後端執行完整堆疊。需要實體機器人的測試
+（`rvr_hil_smoke`、`rvr_characterise`）須手動啟用，`colcon test` 永遠不會執行它們。
 
 ## 專案結構
 
@@ -59,7 +91,7 @@ sphero_rvr/
 ├── openspec/                  規格與變更提案（規格驅動工作流程）
 ├── sphero_rvr_core/           不依賴 ROS 的 C++ 函式庫：通訊協定、序列傳輸、RVR 用戶端
 ├── sphero_rvr_hardware/       ros2_control SystemInterface 外掛
-├── sphero_rvr_bringup/        控制器、EKF、啟動檔、校正工具、驗證報告
+├── sphero_rvr_bringup/        控制器、EKF、啟動檔、特性量測／校正工具、報告
 └── sphero_rvr_description/    URDF/xacro 模型與網格檔
 ```
 

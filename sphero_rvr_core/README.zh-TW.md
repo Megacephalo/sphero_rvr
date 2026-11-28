@@ -30,6 +30,13 @@ if (rvr.connect().ok()) {            // 喚醒、設定指令逾時、開始串�
 }
 ```
 
+### 硬體迴路冒煙測試
+
+```bash
+ros2 run sphero_rvr_core rvr_hil_smoke            # 連線、串流 5 秒並回報 —— 不會移動
+ros2 run sphero_rvr_core rvr_hil_smoke --drive    # 另外以 0.1 m/s 行駛 1 秒 —— 機器人會移動
+```
+
 ## 執行測試
 
 ```bash

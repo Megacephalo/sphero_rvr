@@ -30,6 +30,13 @@ if (rvr.connect().ok()) {            // wake, command timeout, streaming
 }
 ```
 
+### Hardware-in-the-loop smoke test
+
+```bash
+ros2 run sphero_rvr_core rvr_hil_smoke            # connect, stream 5 s, report — no motion
+ros2 run sphero_rvr_core rvr_hil_smoke --drive    # also drives 0.1 m/s for 1 s — the robot moves
+```
+
 ## Running the tests
 
 ```bash

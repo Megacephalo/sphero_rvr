@@ -97,6 +97,6 @@ then commit. Tasks marked **[robot]** need the physical RVR and are run on the d
 
 ## 10. Documentation and deployment
 
-- [ ] 10.1 Update every package README (English and Traditional Chinese) with usage, parameters, topics and test commands
-- [ ] 10.2 Document dev-kit deployment (sync, `dialout`, UART enablement, build, launch)
-- [ ] 10.3 Update the root README project structure and migration notes from `sphero_rvr_ros2`
+- [x] 10.1 Update every package README (English and Traditional Chinese) with usage, parameters, topics and test commands
+- [x] 10.2 Document dev-kit deployment (sync, `dialout`, UART enablement, build, launch)
+- [x] 10.3 Update the root README project structure and migration notes from `sphero_rvr_ros2`

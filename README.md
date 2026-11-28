@@ -6,9 +6,10 @@ ROS 2 software stack for the Sphero RVR / RVR+ tracked robot: a C++ `ros2_contro
 that commands the tracks and returns precise wheel odometry from the RVR's encoder ticks, plus
 the robot model and bringup.
 
-> **Status:** specification awaiting review; packages are scaffolds. Implementation follows
-> the OpenSpec change [`add-ros2-control-rvr-driver`](openspec/changes/add-ros2-control-rvr-driver/)
-> using test-driven development.
+> **Status:** implemented and tested (225 automated tests, also passing on the Jetson Orin);
+> bench-characterised on the robot. Floor validation of odometry accuracy is pending. Work is
+> tracked in the OpenSpec change
+> [`add-ros2-control-rvr-driver`](openspec/changes/add-ros2-control-rvr-driver/).
 
 ## Prerequisites
 
@@ -35,12 +36,45 @@ source install/setup.bash
 
 ## Running
 
-Not available yet. Once implemented (tasks 8.x):
-
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # real robot
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # real robot — moves on /cmd_vel
 ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # no hardware
+ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 ```
+
+Drive with any `geometry_msgs/Twist` source on `/cmd_vel`, e.g.
+`ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Outputs: `/odom` (wheel odometry),
+`/odometry/filtered` (EKF), `/imu/data`, `/joint_states`, `/tf`. Package READMEs list every
+argument and parameter.
+
+## Deploying on the Jetson Orin
+
+1. UART: the RVR is wired to `/dev/ttyTHS1` (115200 8N1). Make sure no serial console uses that
+   port (`systemctl status nvgetty`) and that your user is in `dialout`
+   (`sudo usermod -aG dialout $USER`, then log in again).
+2. Get the code and build:
+   ```bash
+   cd ~/ros2_ws/src && git clone git@github.com:Megacephalo/sphero_rvr.git
+   cd ~/ros2_ws && rosdep install --from-paths src/sphero_rvr --ignore-src -y
+   colcon build --packages-up-to sphero_rvr_bringup && source install/setup.bash
+   ```
+3. Check the link without moving the robot:
+   `ros2 run sphero_rvr_core rvr_hil_smoke` (should print `PASS`).
+4. Launch: `ros2 launch sphero_rvr_bringup rvr.launch.py`.
+
+Only one program may own the UART: stop the legacy `sphero_rvr_ros2` node (or any
+`rvr_characterise` run) first.
+
+## Migrating from `sphero_rvr_ros2`
+
+| Legacy | Replacement |
+|---|---|
+| `ros2 run sphero_rvr_ros2 rvrp_node` | `ros2 launch sphero_rvr_bringup rvr.launch.py` |
+| topic `sphero/odom/unfiltered` | `/odom` (wheel odometry) or `/odometry/filtered` (EKF) |
+| topic `sphero/imu` | `/imu/data` |
+| parameter `port ID` | launch argument `port` / hardware parameter `port` |
+| parameter `cmd_vel topic` | `/cmd_vel` (remap at launch if needed) |
+| frames `Sphero_RVR+_*` | `base_link`, `imu_link`, `left_wheel_link`, … |
 
 ## Running the tests
 
@@ -51,8 +85,9 @@ colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bri
 colcon test-result --verbose
 ```
 
-Unit tests need no hardware. Tests that need the physical robot are opt-in and are never run
-by `colcon test`.
+Unit tests need no hardware; `sphero_rvr_bringup` also runs the whole stack against the mock
+backend. Tests that need the physical robot (`rvr_hil_smoke`, `rvr_characterise`) are opt-in
+and are never run by `colcon test`.
 
 ## Project structure
 
@@ -61,7 +96,7 @@ sphero_rvr/
 ├── openspec/                  specifications and change proposals (spec-driven workflow)
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin
-├── sphero_rvr_bringup/        controllers, EKF, launch files, calibration tools, validation reports
+├── sphero_rvr_bringup/        controllers, EKF, launch files, characterisation/calibration tool, reports
 └── sphero_rvr_description/    URDF/xacro model and meshes
 ```
 
