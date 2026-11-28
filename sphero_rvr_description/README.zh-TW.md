@@ -1,0 +1,76 @@
+[English](README.md)
+
+# sphero_rvr_description
+
+Sphero RVR / RVR+ 履帶機器人的 URDF/xacro 模型與網格檔，以及本專案使用的完整感測平台
+（RVR 底盤、外殼、Unitree L1 光達、ZED 2i 相機）。
+
+> **狀態：** 正依 OpenSpec 變更
+> [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/)（任務群組 7）重構：
+> 加入可切換硬體後端的 `<ros2_control>` 區塊、符合 ROS 規範的座標框架名稱、正確的慣性參數，
+> 以及全新的啟動檔。以下內容描述目前的狀態。
+
+## 先決條件
+
+- ROS 2 Humble，並安裝 `robot_state_publisher`、`joint_state_publisher`、`xacro`、`rviz2`
+- 僅 `whole_model.urdf.xacro` 需要：同一工作區內的 `zed2i_ros2_description` 與
+  `unitree_lidar_description`；`whole_robot.launch.py` 另外會從 `robot_playground`
+  讀取預設的 RViz 設定
+
+## 安裝
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select sphero_rvr_description
+source install/setup.bash
+```
+
+## 執行
+
+```bash
+# 僅 RVR 底盤，並開啟 RViz
+ros2 launch sphero_rvr_description sphero_rrvr_model.launch.py
+
+# 完整平台（RVR + 外殼 + 光達 + ZED 2i）；RViz 預設關閉
+ros2 launch sphero_rvr_description whole_robot.launch.py enable_rviz2:=true
+```
+
+`whole_robot.launch.py` 參數：
+
+| 參數 | 預設值 | 說明 |
+|---|---|---|
+| `urdf_file` | `model/whole_model.urdf.xacro` | 要展開的 xacro 檔 |
+| `rviz_config` | `robot_playground/params/sphero_rvr_view.rviz` | RViz 設定檔 |
+| `enable_rviz2` | `false` | 是否啟動 RViz |
+
+## 執行測試
+
+```bash
+cd ~/ros2_ws
+colcon test --packages-select sphero_rvr_description
+colcon test-result --verbose
+```
+
+目前僅有 `ament_lint_common` 檢查；現有啟動檔無法通過 flake8，將於任務群組 7 中整個替換，
+並同時加入模型測試（xacro 展開、`check_urdf`、輪軸方向、後端選擇）。
+
+## 專案結構
+
+```
+launch/
+  sphero_rrvr_model.launch.py   在 RViz 中顯示 RVR 底盤
+  whole_robot.launch.py         完整平台
+  single_robot_test_view.rviz
+meshes/                         STL 網格檔（底盤、輪子、外殼、光達）
+model/
+  sphero_rvr.urdf.xacro         RVR 底盤、輪子、Gazebo Sim 差速驅動外掛
+  housing.urdf.xacro            感測器外殼
+  whole_model.urdf.xacro        RVR + 外殼 + 光達 + ZED 2i
+  materials.urdf                顏色定義
+```
+
+## 授權與致謝
+
+本模型衍生自 [ROS Sphero RVR](https://git.uibk.ac.at/informatik/stair/ros-sphero-rvr)
+（因斯布魯克大學）的 `sphero_rvr_description` 套件，該套件以 GPLv3 授權。因此本套件同樣以
+GNU 通用公眾授權條款第 3 版（GPLv3）發布，詳見 [LICENSE](LICENSE)。

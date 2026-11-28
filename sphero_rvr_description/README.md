@@ -1,5 +1,78 @@
+[繁體中文](README.zh-TW.md)
 
-# Acknoledgement
+# sphero_rvr_description
 
-Big thanks to the authors of [ROS Sphero RVR](https://git.uibk.ac.at/informatik/stair/ros-sphero-rvr/-/tree/main/sphero_rvr_description?ref_type=heads) to release their source code suh that I can have the reference to port the model into ROS2 Humble.
+URDF/xacro model and meshes of the Sphero RVR / RVR+ tracked robot, plus the complete sensor
+platform used in this project (RVR base, housing, Unitree L1 LiDAR, ZED 2i camera).
 
+> **Status:** being reworked by the OpenSpec change
+> [`add-ros2-control-rvr-driver`](../openspec/changes/add-ros2-control-rvr-driver/) (task group 7):
+> a `<ros2_control>` block with a selectable hardware backend, ROS-compliant frame names, valid
+> inertials, and new launch files. The description below reflects the current state.
+
+## Prerequisites
+
+- ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
+- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` and `unitree_lidar_description`
+  in the same workspace; `whole_robot.launch.py` additionally reads its default RViz config from
+  `robot_playground`
+
+## Installation
+
+```bash
+cd ~/ros2_ws
+colcon build --packages-select sphero_rvr_description
+source install/setup.bash
+```
+
+## Running
+
+```bash
+# RVR base only, with RViz
+ros2 launch sphero_rvr_description sphero_rrvr_model.launch.py
+
+# Full platform (RVR + housing + LiDAR + ZED 2i); RViz is off by default
+ros2 launch sphero_rvr_description whole_robot.launch.py enable_rviz2:=true
+```
+
+`whole_robot.launch.py` arguments:
+
+| Argument | Default | Meaning |
+|---|---|---|
+| `urdf_file` | `model/whole_model.urdf.xacro` | xacro file to expand |
+| `rviz_config` | `robot_playground/params/sphero_rvr_view.rviz` | RViz configuration |
+| `enable_rviz2` | `false` | start RViz |
+
+## Running the tests
+
+```bash
+cd ~/ros2_ws
+colcon test --packages-select sphero_rvr_description
+colcon test-result --verbose
+```
+
+Only `ament_lint_common` checks exist today; the current launch files fail flake8 and are
+replaced in task group 7, which also adds model tests (xacro expansion, `check_urdf`, joint
+axes, backend selection).
+
+## Project structure
+
+```
+launch/
+  sphero_rrvr_model.launch.py   RVR base in RViz
+  whole_robot.launch.py         full platform
+  single_robot_test_view.rviz
+meshes/                         STL meshes (base, wheels, housing, LiDAR)
+model/
+  sphero_rvr.urdf.xacro         RVR base, wheels, Gazebo Sim diff-drive plugin
+  housing.urdf.xacro            sensor housing
+  whole_model.urdf.xacro        RVR + housing + LiDAR + ZED 2i
+  materials.urdf                colours
+```
+
+## License and acknowledgements
+
+This model is derived from the `sphero_rvr_description` package of
+[ROS Sphero RVR](https://git.uibk.ac.at/informatik/stair/ros-sphero-rvr) (University of
+Innsbruck), which is licensed under GPLv3. This package is therefore distributed under the
+GNU General Public License v3 — see [LICENSE](LICENSE).
