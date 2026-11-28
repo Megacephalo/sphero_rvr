@@ -33,7 +33,7 @@
   </link>
 
   <!-- Left Front/Rear Wheel -->
-  <joint name="${robotname}_wheel_fl_joint" type="fixed">
+  <joint name="${robotname}_wheel_fl_joint" type="continuous">
     <origin xyz="0.059 0.09 0.03" rpy="0 90 0"/>
     <axis xyz="0 1 0"/>
     <limit effort="30" velocity="1.0" />
@@ -43,7 +43,7 @@
     <child link="${robotname}_wheel_fl_link"/>
   </joint>
 
-  <joint name="${robotname}_wheel_rl_joint" type="fixed">
+  <joint name="${robotname}_wheel_rl_joint" type="continuous">
     <origin xyz="-0.059 0.09 0.03" rpy="0 0 0"/>
     <mimic joint="${robotname}_wheel_fl_joint" multiplier="1" offset="0" /> 
     <axis xyz="0 1 0"/>
@@ -94,7 +94,7 @@
 
 
   <!-- Right Front/Rear Wheel -->
-  <joint name="${robotname}_wheel_fr_joint" type="fixed">
+  <joint name="${robotname}_wheel_fr_joint" type="continuous">
     <origin xyz="0.059 -0.09 0.03" rpy="0 90 0"/>
     <axis xyz="0 1 0"/>
     <limit effort="30" velocity="1.0" />
@@ -104,7 +104,7 @@
     <child link="${robotname}_wheel_fr_link"/>
   </joint>
 
-  <joint name="${robotname}_wheel_rr_joint" type="fixed">
+  <joint name="${robotname}_wheel_rr_joint" type="continuous">
     <origin xyz="-0.059 -0.09 0.03" rpy="0 0 0"/>
     <mimic joint="${robotname}_wheel_fr_joint" multiplier="1" offset="0" /> 
     <axis xyz="0 1 0"/>
