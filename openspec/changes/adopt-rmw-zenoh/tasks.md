@@ -1,6 +1,6 @@
 ## 1. Version parity
 
-- [ ] 1.1 Write failing tests for `check_ros_versions.sh` (same upstream / mismatch / one-sided), then implement it
+- [x] 1.1 Write failing tests for `check_ros_versions.sh` (same upstream / mismatch / one-sided), then implement it
 - [ ] 1.2 Add `--dump-versions` to `setup_zenoh.sh` (test first)
 - [ ] 1.3 User runs `sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'` on laptop and robot (ROS packages only: a full upgrade on the Orin would also move JetPack/L4T packages)
 - [ ] 1.4 Parity check between laptop and robot exits 0; record the result
