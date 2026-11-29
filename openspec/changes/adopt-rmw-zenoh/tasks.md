@@ -20,7 +20,7 @@
 - [x] 3.4 Full test suite passes under Zenoh on the laptop (2026-11-29: 249 tests, 0 failures, 1 skip = zed2i not in workspace; no exit crashes)
 - [x] 3.5 Cross-host talker/listener in both directions
 - [ ] 3.6 Bench test with the robot suspended (confirm with the user first): `/joint_states` rate on the laptop ≥ 95 % of the rate on the robot; also record the FastDDS figure
-- [ ] 3.7 Rollback drill: unset `RMW_IMPLEMENTATION`, confirm FastDDS works, switch back
+- [x] 3.7 Rollback drill: unset `RMW_IMPLEMENTATION`, confirm FastDDS works, switch back (2026-11-29: ros2 doctor reported rmw_fastrtps_cpp, robot talker reached laptop listener; alias files never changed, so the shells stay on Zenoh)
 
 ## 4. Documentation
 
