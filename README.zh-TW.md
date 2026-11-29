@@ -11,12 +11,11 @@ Sphero RVR / RVR+ 履帶機器人的 ROS 2 軟體堆疊：以 C++ 撰寫的 `ros
 
 ## 先決條件
 
-- Ubuntu 22.04 與 ROS 2 Humble（`ros-humble-desktop` 或 `ros-humble-ros-base`）
-- `ros2_control`、`ros2_controllers`、`robot_localization`、`xacro`
-  ```bash
-  sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers \
-                   ros-humble-robot-localization ros-humble-xacro
-  ```
+- Ubuntu 22.04 與 ROS 2 Humble（`ros-humble-desktop` 或 `ros-humble-ros-base`），
+  x86_64（開發用筆電）與 ARM64（Jetson Orin）皆可直接原生建置
+- 其餘相依套件（`ros2_control`、`ros2_controllers`、`robot_localization`、`xacro`、
+  `pyserial`、測試工具等）都已宣告在各 `package.xml` 中，由 `rosdep` 自動安裝
+  （見[安裝](#安裝)）
 - 實機使用時：Jetson Orin（或其他 Linux 主機）透過 UART 連接 RVR
   （預設 `/dev/ttyTHS1`，115200 baud），且使用者需加入 `dialout` 群組
 - 編輯規格時：[OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI（`openspec`）

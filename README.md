@@ -13,12 +13,11 @@ the robot model and bringup.
 
 ## Prerequisites
 
-- Ubuntu 22.04 with ROS 2 Humble (`ros-humble-desktop` or `ros-humble-ros-base`)
-- `ros2_control`, `ros2_controllers`, `robot_localization`, `xacro`
-  ```bash
-  sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers \
-                   ros-humble-robot-localization ros-humble-xacro
-  ```
+- Ubuntu 22.04 with ROS 2 Humble (`ros-humble-desktop` or `ros-humble-ros-base`), on
+  x86_64 (development laptop) or ARM64 (Jetson Orin); the packages build natively on both
+- Every other dependency (`ros2_control`, `ros2_controllers`, `robot_localization`, `xacro`,
+  `pyserial`, test tools, …) is declared in the `package.xml` files and installed by `rosdep`
+  (see [Installation](#installation))
 - For the real robot: Jetson Orin (or other Linux host) wired to the RVR UART
   (default `/dev/ttyTHS1`, 115200 baud), with your user in the `dialout` group
 - For editing specs: [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`openspec`)
