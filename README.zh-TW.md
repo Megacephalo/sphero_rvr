@@ -42,7 +42,8 @@ ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯�
 
 可用任何發布 `geometry_msgs/Twist` 至 `/cmd_vel` 的程式操控，例如
 `ros2 run teleop_twist_keyboard teleop_twist_keyboard`。輸出：`/odom`（輪式里程計）、
-`/odometry/filtered`（EKF）、`/imu/data`、`/joint_states`、`/tf`。各套件的 README 列出所有參數。
+`/odometry/filtered`（EKF）、`/imu/data`、`/joint_states`、`/tf`。各套件的 README 列出所有參數。架構、通訊協定、類別圖與循序圖見
+[技術文件](docs/README.md)。
 
 ## 部署到 Jetson Orin
 
@@ -96,6 +97,7 @@ colcon test-result --verbose
 
 ```
 sphero_rvr/
+├── docs/                      技術文件（繁體中文）：架構、通訊協定、各種圖表
 ├── openspec/                  規格與變更提案（規格驅動工作流程）
 ├── sphero_rvr_core/           不依賴 ROS 的 C++ 函式庫：通訊協定、序列傳輸、RVR 用戶端
 ├── sphero_rvr_hardware/       ros2_control SystemInterface 外掛

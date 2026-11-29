@@ -45,7 +45,8 @@ ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 Drive with any `geometry_msgs/Twist` source on `/cmd_vel`, e.g.
 `ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Outputs: `/odom` (wheel odometry),
 `/odometry/filtered` (EKF), `/imu/data`, `/joint_states`, `/tf`. Package READMEs list every
-argument and parameter.
+argument and parameter. Architecture, protocol, class and sequence diagrams are in the
+[technical documentation](docs/README.md) (Traditional Chinese).
 
 ## Deploying on the Jetson Orin
 
@@ -103,6 +104,7 @@ and are never run by `colcon test`.
 
 ```
 sphero_rvr/
+├── docs/                      technical documentation (Traditional Chinese): architecture, protocol, diagrams
 ├── openspec/                  specifications and change proposals (spec-driven workflow)
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin
