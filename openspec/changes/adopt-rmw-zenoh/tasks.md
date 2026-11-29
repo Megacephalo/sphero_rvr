@@ -1,0 +1,28 @@
+## 1. Version parity
+
+- [ ] 1.1 Write failing tests for `check_ros_versions.sh` (same upstream / mismatch / one-sided), then implement it
+- [ ] 1.2 Add `--dump-versions` to `setup_zenoh.sh` (test first)
+- [ ] 1.3 User runs `sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'` on laptop and robot (ROS packages only: a full upgrade on the Orin would also move JetPack/L4T packages)
+- [ ] 1.4 Parity check between laptop and robot exits 0; record the result
+- [ ] 1.5 Sync the robot's `sphero_rvr` checkout, rebuild on both hosts, full test suite passes under FastDDS
+
+## 2. Zenoh setup script
+
+- [ ] 2.1 Tests for `--print robot`, `--print laptop <ip>`, invalid arguments, `--print-env`; then implement
+- [ ] 2.2 Implement the install path (apt install, apt-mark hold, write and enable `rmw-zenohd.service`)
+- [ ] 2.3 Register the new tests in `sphero_rvr_bringup/CMakeLists.txt` and install the scripts
+
+## 3. Rollout (user runs the sudo steps)
+
+- [ ] 3.1 `sudo setup_zenoh.sh robot` on the robot; `sudo setup_zenoh.sh laptop 10.42.50.10` on the laptop
+- [ ] 3.2 Re-run the parity check (Zenoh packages now on both hosts); `apt-mark showhold` lists both Zenoh packages
+- [ ] 3.3 Add the `--print-env` lines to `~/bashrc_aliases.sh` on both hosts (laptop domain 0 → 10); `ros2 daemon stop`
+- [ ] 3.4 Full test suite passes under Zenoh on the laptop
+- [ ] 3.5 Cross-host talker/listener in both directions
+- [ ] 3.6 Bench test with the robot suspended (confirm with the user first): `/joint_states` rate on the laptop ≥ 95 % of the rate on the robot; also record the FastDDS figure
+- [ ] 3.7 Rollback drill: unset `RMW_IMPLEMENTATION`, confirm FastDDS works, switch back
+
+## 4. Documentation
+
+- [ ] 4.1 Update `docs/08-deployment-and-operations.md`: topology (domain 10, routers), setup steps, troubleshooting rows (no router, mixed RMW, version mismatch)
+- [ ] 4.2 Update the bringup README in English and Traditional Chinese
