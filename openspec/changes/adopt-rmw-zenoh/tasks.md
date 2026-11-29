@@ -1,16 +1,16 @@
 ## 1. Version parity
 
 - [x] 1.1 Write failing tests for `check_ros_versions.sh` (same upstream / mismatch / one-sided), then implement it
-- [ ] 1.2 Add `--dump-versions` to `setup_zenoh.sh` (test first)
+- [x] 1.2 Add `--dump-versions` to `setup_zenoh.sh` (test first)
 - [ ] 1.3 User runs `sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'` on laptop and robot (ROS packages only: a full upgrade on the Orin would also move JetPack/L4T packages)
 - [ ] 1.4 Parity check between laptop and robot exits 0; record the result
 - [ ] 1.5 Sync the robot's `sphero_rvr` checkout, rebuild on both hosts, full test suite passes under FastDDS
 
 ## 2. Zenoh setup script
 
-- [ ] 2.1 Tests for `--print robot`, `--print laptop <ip>`, invalid arguments, `--print-env`; then implement
-- [ ] 2.2 Implement the install path (apt install, apt-mark hold, write and enable `rmw-zenohd.service`)
-- [ ] 2.3 Register the new tests in `sphero_rvr_bringup/CMakeLists.txt` and install the scripts
+- [x] 2.1 Tests for `--print robot`, `--print laptop <ip>`, invalid arguments, `--print-env`; then implement
+- [x] 2.2 Implement the install path (apt install, apt-mark hold, write and enable `rmw-zenohd.service`)
+- [x] 2.3 Register the new tests (picked up by the existing `test/bringup` pytest target; scripts run from the source tree like `setup_chrony.sh`)
 
 ## 3. Rollout (user runs the sudo steps)
 
