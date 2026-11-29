@@ -25,4 +25,4 @@
 ## 4. Documentation
 
 - [ ] 4.1 Update `docs/08-deployment-and-operations.md`: topology (domain 10, routers), setup steps, troubleshooting rows (no router, mixed RMW, version mismatch)
-- [ ] 4.2 Update the bringup README in English and Traditional Chinese
+- [x] 4.2 Update the bringup README in English and Traditional Chinese

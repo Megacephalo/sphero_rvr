@@ -71,12 +71,42 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪
 `/imu/data`、`/joint_states`、`/tf`。`diff_drive_controller` 會在最後一則 `/cmd_vel` 0.5 秒後停止輪子；
 韌體則在最後一道序列指令 250 ms 後停止馬達。
 
+### 中介軟體（Zenoh）
+
+此堆疊使用 `rmw_zenoh_cpp`，而非 FastDDS；詳見
+[`adopt-rmw-zenoh`](../openspec/changes/adopt-rmw-zenoh/proposal.md)。每台主機各以 systemd 服務
+`rmw-zenohd` 執行一個 Zenoh 路由器。筆電的路由器透過 TCP 連線至機器人的路由器，因此不依賴
+Wi-Fi 多播。兩台主機必須使用相同的 `ros-humble-*` 版本；Zenoh 套件則以 `apt-mark` 鎖定版本。
+
+```bash
+# 1. 兩台主機的 ROS 版本必須相同（僅升級 ROS 套件；絕對不要以此方式升級 JetPack/L4T）
+sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'      # 兩台主機皆執行
+scripts/setup_zenoh.sh --dump-versions > /tmp/laptop.txt                 # 在筆電執行
+ssh orin-sphero-wifi '~/ros2_ws/src/sphero_rvr/sphero_rvr_bringup/scripts/setup_zenoh.sh --dump-versions' > /tmp/robot.txt
+scripts/check_ros_versions.sh /tmp/laptop.txt /tmp/robot.txt             # 必須以狀態碼 0 結束
+
+# 2. 安裝並鎖定 rmw_zenoh，再啟動路由器
+sudo scripts/setup_zenoh.sh robot                  # 在機器人執行
+sudo scripts/setup_zenoh.sh laptop 10.42.50.10     # 在筆電執行（機器人位址）
+scripts/setup_zenoh.sh --print robot               # 僅輸出 systemd 單元檔
+
+# 3. 環境：將以下兩行加入兩台主機的 ~/bashrc_aliases.sh，然後執行 `ros2 daemon stop`
+scripts/setup_zenoh.sh --print-env    # export RMW_IMPLEMENTATION=rmw_zenoh_cpp / ROS_DOMAIN_ID=10
+```
+
+若路由器未執行，節點雖能啟動，卻無法發現其他節點（`systemctl status rmw-zenohd`）。每個行程都必須
+使用相同的 RMW：FastDDS 行程無法看到 Zenoh 堆疊。若要還原，請從兩台主機的
+`~/bashrc_aliases.sh` 移除 `RMW_IMPLEMENTATION`，再執行 `ros2 daemon stop`。若要升級 Zenoh，請在
+兩台主機上以 `apt-mark unhold` 解除套件鎖定、升級兩台主機、重新檢查版本，最後再次鎖定套件。
+
 ## 執行測試
 
 ```bash
 cd ~/ros2_ws
 colcon test --packages-select sphero_rvr_bringup && colcon test-result --verbose
 ```
+
+使用 Zenoh 時，`test_rvr_mock_launch.py` 需要本機路由器（`rmw-zenohd`）保持運作。
 
 ## 結構
 
@@ -85,7 +115,7 @@ config/            controllers.yaml、ekf.yaml
 python/rvr_bringup 啟動輔助函式（合併校正值）
 launch/            啟動檔
 tools/             rvr_characterise Python 套件（需手動執行，需要機器人）
-scripts/           ros2 run 進入點
+scripts/           ros2 run 進入點；setup_chrony.sh、setup_zenoh.sh、check_ros_versions.sh
 test/characterise/ 工具的 pytest 測試
 test/bringup/      設定檔測試；test_rvr_mock_launch.py 以 hardware:=mock 執行完整堆疊
 test/              啟動檔與工具測試
