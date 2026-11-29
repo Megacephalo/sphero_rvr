@@ -2,9 +2,9 @@
 
 - [x] 1.1 Write failing tests for `check_ros_versions.sh` (same upstream / mismatch / one-sided), then implement it
 - [x] 1.2 Add `--dump-versions` to `setup_zenoh.sh` (test first)
-- [ ] 1.3 User runs `sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'` on laptop and robot (ROS packages only: a full upgrade on the Orin would also move JetPack/L4T packages)
-- [ ] 1.4 Parity check between laptop and robot exits 0; record the result
-- [ ] 1.5 Sync the robot's `sphero_rvr` checkout, rebuild on both hosts, full test suite passes under FastDDS
+- [x] 1.3 User runs `sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'` on laptop and robot (ROS packages only: a full upgrade on the Orin would also move JetPack/L4T packages). Run the install separately if `apt update` fails on an unrelated repository
+- [x] 1.4 Parity check between laptop and robot exits 0; record the result (2026-11-29: 0 mismatches, laptop 555 / robot 358 packages, no ROS upgrades pending on either)
+- [x] 1.5 Sync the robot's `sphero_rvr` checkout, rebuild on both hosts, full test suite passes under FastDDS
 
 ## 2. Zenoh setup script
 
