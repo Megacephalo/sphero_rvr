@@ -17,7 +17,7 @@
 - [x] 3.1 `sudo setup_zenoh.sh robot` on the robot; `sudo setup_zenoh.sh laptop 10.42.50.10` on the laptop
 - [x] 3.2 Re-run the parity check (Zenoh packages now on both hosts); `apt-mark showhold` lists both Zenoh packages (2026-11-29: rmw_zenoh 0.1.11 on both; laptop router 10.42.50.1 connected to robot 10.42.50.10:7447)
 - [x] 3.3 Add the `--print-env` lines to `~/bashrc_aliases.sh` on both hosts (laptop domain 0 → 10); `ros2 daemon stop`
-- [ ] 3.4 Full test suite passes under Zenoh on the laptop
+- [x] 3.4 Full test suite passes under Zenoh on the laptop (2026-11-29: 249 tests, 0 failures, 1 skip = zed2i not in workspace; no exit crashes)
 - [x] 3.5 Cross-host talker/listener in both directions
 - [ ] 3.6 Bench test with the robot suspended (confirm with the user first): `/joint_states` rate on the laptop ≥ 95 % of the rate on the robot; also record the FastDDS figure
 - [ ] 3.7 Rollback drill: unset `RMW_IMPLEMENTATION`, confirm FastDDS works, switch back
