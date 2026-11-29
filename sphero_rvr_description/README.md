@@ -13,15 +13,19 @@ platform used in this project (RVR base, housing, ZED 2i camera).
 ## Prerequisites
 
 - ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
-- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` in the same workspace
-- At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`),
-  `ros2_control` mock components (`mock`), `gz_ros2_control` (`gazebo`) or
-  `topic_based_ros2_control` (`isaac`)
+- For `whole_model.urdf.xacro` only (optional): `zed2i_ros2_description` in the same workspace,
+  imported with `vcs import src < src/sphero_rvr/sphero_rvr.repos`; the test that needs it is
+  skipped when it is absent
+- At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`) or `ros2_control`
+  mock components (`mock`). `gazebo` (`gz_ros2_control`) and `isaac` (`topic_based_ros2_control`)
+  are placeholders for future simulation and are not declared as dependencies; install their
+  plugin yourself if you use them
 
 ## Installation
 
 ```bash
 cd ~/ros2_ws
+rosdep install --from-paths src/sphero_rvr/sphero_rvr_description --ignore-src -y
 colcon build --packages-select sphero_rvr_description
 source install/setup.bash
 ```

@@ -1,0 +1,8 @@
+# Optional source dependencies that rosdep cannot install.
+# Import into the workspace with:  vcs import src < src/sphero_rvr/sphero_rvr.repos
+repositories:
+  # Needed only for sphero_rvr_description/model/whole_model.urdf.xacro (RVR + ZED 2i platform).
+  zed2i_ros2_description:
+    type: git
+    url: https://github.com/Megacephalo/zed2i_ros2_description.git
+    version: main

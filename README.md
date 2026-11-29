@@ -33,6 +33,16 @@ colcon build --packages-up-to sphero_rvr_bringup
 source install/setup.bash
 ```
 
+Optional: the full sensor platform model (`whole_model.urdf.xacro`, `model:=platform`) also needs
+`zed2i_ros2_description`, which rosdep cannot install. Import it before `rosdep install`:
+
+```bash
+cd ~/ros2_ws && vcs import src < src/sphero_rvr/sphero_rvr.repos   # needs python3-vcstool
+```
+
+Simulation backends (`hardware:=gazebo`, `hardware:=isaac`) are placeholders for future Gazebo /
+Isaac Sim integration; their plugins are deliberately not declared as dependencies.
+
 ## Running
 
 ```bash
@@ -102,6 +112,7 @@ and are never run by `colcon test`.
 
 ```
 sphero_rvr/
+├── sphero_rvr.repos           optional source dependencies for vcs import (zed2i_ros2_description)
 ├── openspec/                  specifications and change proposals (spec-driven workflow)
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin
