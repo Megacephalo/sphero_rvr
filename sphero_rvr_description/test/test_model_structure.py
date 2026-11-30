@@ -183,12 +183,44 @@ def _has_package(name):
     return subprocess.run(['ros2', 'pkg', 'prefix', name], capture_output=True).returncode == 0
 
 
+needs_zed_wrapper = pytest.mark.skipif(not _has_package('zed_wrapper'),
+                                       reason='zed_wrapper not in the workspace')
+
+
 @needs_check_urdf
-@pytest.mark.skipif(not _has_package('zed2i_ros2_description'),
-                    reason='zed2i_ros2_description not in the workspace')
+@needs_zed_wrapper
 def test_full_platform_parses_with_a_single_root(tmp_path):
     result = expand(WHOLE)
     assert result.returncode == 0, result.stderr
     checked = check_urdf(result.stdout, tmp_path)
     assert checked.returncode == 0 and 'Error' not in checked.stderr, checked.stderr
     assert 'root Link: base_link' in checked.stdout
+
+
+@needs_zed_wrapper
+def test_platform_has_housing_and_zed_wrapper_camera_links():
+    links = {link.get('name') for link in model(path=WHOLE).iter('link')}
+    assert {'housing_link', 'zed2i_camera_link', 'zed2i_left_camera_frame'} <= links
+
+
+@needs_zed_wrapper
+def test_camera_is_mounted_on_base_link_at_the_measured_offset():
+    joints = [j for j in model(path=WHOLE).findall('joint')
+              if j.find('child').get('link') == 'zed2i_camera_link']
+    assert len(joints) == 1
+    joint = joints[0]
+    assert joint.find('parent').get('link') == 'base_link'
+    xyz = [float(v) for v in joint.find('origin').get('xyz').split()]
+    rpy = [float(v) for v in joint.find('origin').get('rpy').split()]
+    assert xyz == pytest.approx([0.08, 0.0, 0.142])
+    assert rpy == pytest.approx([0.0, 0.0, 0.0])
+
+
+@needs_zed_wrapper
+@pytest.mark.parametrize('hardware', ['real', 'mock'])
+def test_platform_keeps_the_base_ros2_control_block(hardware):
+    def control(root):
+        block = root.find('ros2_control')
+        block.tail = None
+        return ET.tostring(block)
+    assert control(model(path=WHOLE, hardware=hardware)) == control(model(hardware=hardware))

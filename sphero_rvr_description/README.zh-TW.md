@@ -13,8 +13,10 @@ Sphero RVR / RVR+ 履帶機器人的 URDF/xacro 模型與網格檔，以及本�
 ## 先決條件
 
 - ROS 2 Humble，並安裝 `robot_state_publisher`、`joint_state_publisher`、`xacro`、`rviz2`
-- 僅 `whole_model.urdf.xacro` 需要（選用）：同一工作區內的 `zed2i_ros2_description`，
-  可用 `vcs import src < src/sphero_rvr/sphero_rvr.repos` 匯入；缺少時相關測試會自動略過
+- 僅 `whole_model.urdf.xacro` 需要（選用）：同一工作區內的 `zed_wrapper`（來自 `zed-ros2-wrapper`，
+  需要 ZED SDK），可用 `vcs import src < src/sphero_rvr/sphero_rvr.repos` 匯入。模型使用它的
+  `zed_camera` 巨集，把 `zed2i_camera_link` 掛在 `base_link` 上的 (0.08, 0, 0.142) m；
+  缺少時相關測試會自動略過
 - 執行時需要所選後端的外掛：`sphero_rvr_hardware`（`real`）或 `ros2_control` 的 mock 元件
   （`mock`）。`gazebo`（`gz_ros2_control`）與 `isaac`（`topic_based_ros2_control`）是預留給日後模擬
   的位置，未宣告為相依套件；若要使用請自行安裝對應外掛

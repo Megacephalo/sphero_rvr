@@ -1,12 +1,8 @@
 # Optional source dependencies that rosdep cannot install.
 # Import into the workspace with:  vcs import src < src/sphero_rvr/sphero_rvr.repos
 repositories:
-  # Needed only for sphero_rvr_description/model/whole_model.urdf.xacro (RVR + ZED 2i platform).
-  zed2i_ros2_description:
-    type: git
-    url: https://github.com/Megacephalo/zed2i_ros2_description.git
-    version: main
-  # The ZED 2i of rvr.launch.py (use_camera, on by default). Needs the ZED SDK and CUDA.
+  # StereoLabs ZED ROS 2 wrapper: the ZED 2i of rvr.launch.py (use_camera, on by default) and its
+  # model in whole_model.urdf.xacro. Needs the ZED SDK and CUDA.
   zed-ros2-wrapper:
     type: git
     url: https://github.com/stereolabs/zed-ros2-wrapper.git

@@ -13,8 +13,10 @@ platform used in this project (RVR base, housing, ZED 2i camera).
 ## Prerequisites
 
 - ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
-- For `whole_model.urdf.xacro` only (optional): `zed2i_ros2_description` in the same workspace,
-  imported with `vcs import src < src/sphero_rvr/sphero_rvr.repos`; the test that needs it is
+- For `whole_model.urdf.xacro` only (optional): `zed_wrapper` (from `zed-ros2-wrapper`, with
+  the ZED SDK) in the same workspace, imported with
+  `vcs import src < src/sphero_rvr/sphero_rvr.repos`. The model uses its `zed_camera` macro and
+  mounts `zed2i_camera_link` on `base_link` at (0.08, 0, 0.142) m. The tests that need it are
   skipped when it is absent
 - At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`) or `ros2_control`
   mock components (`mock`). `gazebo` (`gz_ros2_control`) and `isaac` (`topic_based_ros2_control`)

@@ -6,7 +6,7 @@
   <xacro:arg name="prefix" default=""/>
   <xacro:include filename="$(find sphero_rvr_description)/model/sphero_rvr.urdf.xacro"/>
   <xacro:include filename="$(find sphero_rvr_description)/model/housing.urdf.xacro"/>
-  <xacro:include filename="$(find zed2i_ros2_description)/model/zed2i_urdf.xacro"/>
+  <xacro:include filename="$(find zed_wrapper)/urdf/zed_macro.urdf.xacro"/>
 
   <!-- ZED 2i parameters -->
   <xacro:arg name="camera_name" default="zed2i"/>
@@ -25,11 +25,16 @@
     <child link="${prefix}housing_link"/>
   </joint>
 
-  <!-- The ZED model's root is <camera_name>_base_link (coincident with <camera_name>_camera_link). -->
+  <!-- ZED 2i from zed_wrapper's macro, so the links match what the wrapper and vio_node look up.
+       Its root is <camera_name>_camera_link, the threaded mounting hole under the camera. -->
+  <xacro:zed_camera name="$(arg camera_name)" model="zed2i" enable_gnss="false">
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:zed_camera>
+
   <joint name="${prefix}zed_2i_joint" type="fixed">
     <origin xyz="$(arg joint_x) $(arg joint_y) $(arg joint_z)" rpy="0 0 0"/>
     <parent link="${prefix}base_link"/>
-    <child link="$(arg camera_name)_base_link"/>
+    <child link="$(arg camera_name)_camera_link"/>
   </joint>
 
 </robot>
