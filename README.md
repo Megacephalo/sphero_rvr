@@ -51,9 +51,13 @@ ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # no hardware
 ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 ```
 
-Drive with any `geometry_msgs/TwistStamped` source on `/cmd_vel`, e.g.
+Drive from another computer with the terminal program of
+[`sphero_rvr_teleop`](sphero_rvr_teleop/README.md), or with any `geometry_msgs/TwistStamped`
+source on `/cmd_vel`:
 
 ```bash
+ros2 run sphero_rvr_teleop teleop
+# or the generic keyboard node
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
   -p stamped:=true -p frame_id:=base_link
 ```
@@ -105,8 +109,9 @@ Only one program may own the UART: stop the legacy `sphero_rvr_ros2` node (or an
 
 ```bash
 cd ~/ros2_ws
-colcon build --packages-up-to sphero_rvr_bringup
-colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup sphero_rvr_description
+colcon build --packages-up-to sphero_rvr_bringup sphero_rvr_teleop
+colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup \
+  sphero_rvr_description sphero_rvr_teleop
 colcon test-result --verbose
 ```
 
@@ -123,7 +128,8 @@ sphero_rvr/
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin
 ├── sphero_rvr_bringup/        controllers, EKF, launch files, characterisation/calibration tool, reports
-└── sphero_rvr_description/    URDF/xacro model and meshes
+├── sphero_rvr_description/    URDF/xacro model and meshes
+└── sphero_rvr_teleop/         terminal program to drive the robot from another computer
 ```
 
 ## Development workflow

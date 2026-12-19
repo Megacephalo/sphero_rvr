@@ -49,9 +49,12 @@ ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # 無硬體
 ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯示模型
 ```
 
-可用任何發布 `geometry_msgs/TwistStamped` 至 `/cmd_vel` 的程式操控，例如
+可從另一台電腦以 [`sphero_rvr_teleop`](sphero_rvr_teleop/README.zh-TW.md) 的終端機程式操控，
+或使用任何發布 `geometry_msgs/TwistStamped` 至 `/cmd_vel` 的程式：
 
 ```bash
+ros2 run sphero_rvr_teleop teleop
+# 或使用通用的鍵盤節點
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
   -p stamped:=true -p frame_id:=base_link
 ```
@@ -99,8 +102,9 @@ UART 同時只能由一個程式使用：請先停止舊的 `sphero_rvr_ros2` �
 
 ```bash
 cd ~/ros2_ws
-colcon build --packages-up-to sphero_rvr_bringup
-colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup sphero_rvr_description
+colcon build --packages-up-to sphero_rvr_bringup sphero_rvr_teleop
+colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup \
+  sphero_rvr_description sphero_rvr_teleop
 colcon test-result --verbose
 ```
 
@@ -116,7 +120,8 @@ sphero_rvr/
 ├── sphero_rvr_core/           不依賴 ROS 的 C++ 函式庫：通訊協定、序列傳輸、RVR 用戶端
 ├── sphero_rvr_hardware/       ros2_control SystemInterface 外掛
 ├── sphero_rvr_bringup/        控制器、EKF、啟動檔、特性量測／校正工具、報告
-└── sphero_rvr_description/    URDF/xacro 模型與網格檔
+├── sphero_rvr_description/    URDF/xacro 模型與網格檔
+└── sphero_rvr_teleop/         從另一台電腦操控機器人的終端機程式
 ```
 
 ## 開發流程
