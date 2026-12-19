@@ -13,12 +13,11 @@ the robot model and bringup.
 
 ## Prerequisites
 
-- Ubuntu 22.04 with ROS 2 Humble (`ros-humble-desktop` or `ros-humble-ros-base`)
-- `ros2_control`, `ros2_controllers`, `robot_localization`, `xacro`
-  ```bash
-  sudo apt install ros-humble-ros2-control ros-humble-ros2-controllers \
-                   ros-humble-robot-localization ros-humble-xacro
-  ```
+- Ubuntu 22.04 with ROS 2 Humble (`ros-humble-desktop` or `ros-humble-ros-base`), on
+  x86_64 (development laptop) or ARM64 (Jetson Orin); the packages build natively on both
+- Every other dependency (`ros2_control`, `ros2_controllers`, `robot_localization`, `xacro`,
+  `pyserial`, test tools, …) is declared in the `package.xml` files and installed by `rosdep`
+  (see [Installation](#installation))
 - For the real robot: Jetson Orin (or other Linux host) wired to the RVR UART
   (default `/dev/ttyTHS1`, 115200 baud), with your user in the `dialout` group
 - For editing specs: [OpenSpec](https://github.com/Fission-AI/OpenSpec) CLI (`openspec`)
@@ -34,16 +33,38 @@ colcon build --packages-up-to sphero_rvr_bringup
 source install/setup.bash
 ```
 
+The launch file also starts the ZED 2i, and the robot model then includes it. Both need
+`zed_wrapper` from `zed-ros2-wrapper`, the ZED SDK and CUDA; without them pass `use_camera:=false`.
+rosdep cannot install the wrapper, so import it before `rosdep install`:
+
+```bash
+cd ~/ros2_ws && vcs import src < src/sphero_rvr/sphero_rvr.repos   # needs python3-vcstool
+```
+
+Simulation backends (`hardware:=gazebo`, `hardware:=isaac`) are placeholders for future Gazebo /
+Isaac Sim integration; their plugins are deliberately not declared as dependencies.
+
 ## Running
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # real robot — moves on /cmd_vel
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # no hardware
+ros2 launch sphero_rvr_bringup rvr.launch.py                  # real robot and ZED 2i — moves on /cmd_vel
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false                  # without the camera
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # no hardware
 ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 ```
 
-Drive with any `geometry_msgs/Twist` source on `/cmd_vel`, e.g.
-`ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Outputs: `/odom` (wheel odometry),
+Drive from another computer with the terminal program of
+[`sphero_rvr_teleop`](sphero_rvr_teleop/README.md), or with any `geometry_msgs/TwistStamped`
+source on `/cmd_vel`:
+
+```bash
+ros2 run sphero_rvr_teleop teleop
+# or the generic keyboard node
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+A plain `Twist` is ignored. Outputs: `/odom` (wheel odometry),
 `/odometry/filtered` (EKF), `/imu/data`, `/joint_states`, `/tf`. Package READMEs list every
 argument and parameter. Architecture, protocol, class and sequence diagrams are in the
 [technical documentation](docs/README.md) (Traditional Chinese).
@@ -84,15 +105,16 @@ Only one program may own the UART: stop the legacy `sphero_rvr_ros2` node (or an
 | topic `sphero/odom/unfiltered` | `/odom` (wheel odometry) or `/odometry/filtered` (EKF) |
 | topic `sphero/imu` | `/imu/data` |
 | parameter `port ID` | launch argument `port` / hardware parameter `port` |
-| parameter `cmd_vel topic` | `/cmd_vel` (remap at launch if needed) |
+| parameter `cmd_vel topic` | `/cmd_vel`, now `TwistStamped` (remap at launch if needed) |
 | frames `Sphero_RVR+_*` | `base_link`, `imu_link`, `left_wheel_link`, … |
 
 ## Running the tests
 
 ```bash
 cd ~/ros2_ws
-colcon build --packages-up-to sphero_rvr_bringup
-colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup sphero_rvr_description
+colcon build --packages-up-to sphero_rvr_bringup sphero_rvr_teleop
+colcon test --packages-select sphero_rvr_core sphero_rvr_hardware sphero_rvr_bringup \
+  sphero_rvr_description sphero_rvr_teleop
 colcon test-result --verbose
 ```
 
@@ -105,11 +127,13 @@ and are never run by `colcon test`.
 ```
 sphero_rvr/
 ├── docs/                      technical documentation (Traditional Chinese): architecture, protocol, diagrams
+├── sphero_rvr.repos           optional source dependencies for vcs import (zed-ros2-wrapper)
 ├── openspec/                  specifications and change proposals (spec-driven workflow)
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin
 ├── sphero_rvr_bringup/        controllers, EKF, launch files, characterisation/calibration tool, reports
-└── sphero_rvr_description/    URDF/xacro model and meshes
+├── sphero_rvr_description/    URDF/xacro model and meshes
+└── sphero_rvr_teleop/         terminal program to drive the robot from another computer
 ```
 
 ## Development workflow

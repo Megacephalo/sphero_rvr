@@ -13,14 +13,19 @@ Sphero RVR / RVR+ 履帶機器人的 URDF/xacro 模型與網格檔，以及本�
 ## 先決條件
 
 - ROS 2 Humble，並安裝 `robot_state_publisher`、`joint_state_publisher`、`xacro`、`rviz2`
-- 僅 `whole_model.urdf.xacro` 需要：同一工作區內的 `zed2i_ros2_description`
-- 執行時需要所選後端的外掛：`sphero_rvr_hardware`（`real`）、`ros2_control` 的 mock 元件
-  （`mock`）、`gz_ros2_control`（`gazebo`）或 `topic_based_ros2_control`（`isaac`）
+- 僅 `whole_model.urdf.xacro` 需要（選用）：同一工作區內的 `zed_wrapper`（來自 `zed-ros2-wrapper`，
+  需要 ZED SDK），可用 `vcs import src < src/sphero_rvr/sphero_rvr.repos` 匯入。模型使用它的
+  `zed_camera` 巨集，把 `zed2i_camera_link` 掛在 `base_link` 上的 (0.08, 0, 0.142) m；
+  缺少時相關測試會自動略過
+- 執行時需要所選後端的外掛：`sphero_rvr_hardware`（`real`）或 `ros2_control` 的 mock 元件
+  （`mock`）。`gazebo`（`gz_ros2_control`）與 `isaac`（`topic_based_ros2_control`）是預留給日後模擬
+  的位置，未宣告為相依套件；若要使用請自行安裝對應外掛
 
 ## 安裝
 
 ```bash
 cd ~/ros2_ws
+rosdep install --from-paths src/sphero_rvr/sphero_rvr_description --ignore-src -y
 colcon build --packages-select sphero_rvr_description
 source install/setup.bash
 ```
@@ -46,7 +51,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + �
 |---|---|---|
 | `hardware` | `real` | `real` → `sphero_rvr_hardware/RvrSystemHardware`、`mock` → `mock_components/GenericSystem`、`gazebo` → `gz_ros2_control/GazeboSimSystem`、`isaac` → `topic_based_ros2_control/TopicBasedSystem`；其他值會報錯 |
 | `prefix` | 空字串 | 所有連結與關節的名稱前綴 |
-| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`、`wheel_radius`、`wheel_separation` |
+| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`、`wheel_radius`、`wheel_separation`、`front_reversed`（RVR 的哪一端是前方，預設 `false`） |
 | `ticks_per_revolution`、`wheel_radius` | 取自校正檔 | 覆寫值 |
 | `port` | `/dev/ttyTHS1` | 序列埠裝置（`real`） |
 | `io_thread_priority` | `60` | 序列 I/O 執行緒的 SCHED_FIFO 優先權（`real`）；0 表示停用 |

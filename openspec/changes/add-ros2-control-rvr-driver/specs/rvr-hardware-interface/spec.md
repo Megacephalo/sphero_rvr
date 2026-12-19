@@ -14,7 +14,7 @@ The plugin SHALL read the following `<hardware>` parameters from the URDF: `port
 (default `/dev/ttyTHS1`), `baud_rate` (default 115200), `ticks_per_revolution` (required, no
 default), `wheel_radius` (m, required), `stream_period_ms` (default 33),
 `command_timeout_ms` (default 250), `max_wheel_speed` (m/s, default 1.5),
-`stale_data_timeout_ms` (default 200). Missing required or out-of-range parameters SHALL make
+`stale_data_timeout_ms` (default 200), `front_reversed` (`true` or `false`, default `false`). Missing required or out-of-range parameters SHALL make
 `on_init` return `ERROR` with a message naming the parameter.
 
 #### Scenario: Missing ticks_per_revolution
@@ -24,6 +24,19 @@ default), `wheel_radius` (m, required), `stream_period_ms` (default 33),
 #### Scenario: Defaults applied
 - **WHEN** only the required parameters are provided
 - **THEN** the plugin uses `/dev/ttyTHS1`, 115200 baud, 33 ms streaming, 250 ms command timeout
+
+### Requirement: Selectable front
+When `front_reversed` is `true`, the robot's front SHALL be the RVR's own rear: the plugin SHALL
+swap and negate the left and right tracks in both the commands and the encoder states, and SHALL
+turn the IMU axes by 180° about z.
+
+#### Scenario: Forward command with a reversed front
+- **WHEN** `front_reversed` is `true` and both joints are commanded 10 rad/s at `wheel_radius` 0.033 m
+- **THEN** both RVR tracks are commanded -0.33 m/s, and the joint positions increase as the RVR counts down
+
+#### Scenario: Turning with a reversed front
+- **WHEN** `front_reversed` is `true` and the robot turns left
+- **THEN** the reported yaw rate is positive, as without `front_reversed`
 
 ### Requirement: Joint and sensor interfaces
 The plugin SHALL require exactly two joints in its `<ros2_control>` block, one per side, each
@@ -91,11 +104,20 @@ at the controller-manager update rate. Non-finite commands SHALL be sent as 0.
 ### Requirement: Stale-data and fault safety
 `read()` SHALL return `ERROR` (so that `controller_manager` deactivates the hardware) when no
 encoder sample has been received for longer than `stale_data_timeout_ms` or the transport
-reports an I/O error. A motor-fault notification SHALL also cause `read()` to return
+reports an I/O error. Until the first sample arrives, that time SHALL be counted from the
+moment the robot was connected. A motor-fault notification SHALL also cause `read()` to return
 `ERROR`. A motor-stall notification SHALL be logged (throttled) but SHALL NOT stop the robot.
 
 #### Scenario: Encoder stream stops
 - **WHEN** the last encoder sample is 250 ms old with a 200 ms stale timeout
+- **THEN** `read()` returns `ERROR`
+
+#### Scenario: First encoder sample still on its way
+- **WHEN** `read()` is called 20 ms after connecting and no encoder sample has arrived yet
+- **THEN** `read()` returns `OK` and the joint states stay at zero
+
+#### Scenario: Encoder stream never starts
+- **WHEN** no encoder sample has arrived 210 ms after connecting with a 200 ms stale timeout
 - **THEN** `read()` returns `ERROR`
 
 #### Scenario: Motor fault

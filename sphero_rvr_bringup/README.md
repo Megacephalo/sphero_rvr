@@ -55,8 +55,9 @@ rejected ("not on the floor").
 ### Launch files
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py                      # real robot — the robot moves on /cmd_vel
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock       # no hardware
+ros2 launch sphero_rvr_bringup rvr.launch.py                      # chassis + ZED 2i — the robot moves on /cmd_vel
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false    # chassis alone
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # no hardware
 ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odometry only
 ```
 
@@ -64,15 +65,65 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odomet
 |---|---|---|
 | `hardware` | `real` | `real` or `mock` (Gazebo / Isaac Sim start `controller_manager` themselves) |
 | `use_ekf` | `true` | run `robot_localization`; the EKF then owns `odom → base_link` |
+| `use_camera` | `true` | start the ZED 2i through `zed_wrapper` (images, depth, IMU and camera odometry under `/zed2i/zed_node`) and add the housing and the camera to the robot model |
+| `zed_params_file` | `config/zed_camera.yaml` | `zed_wrapper` parameter overrides |
 | `prefix` | empty | frame prefix; base frame is `<prefix>base_link` |
 | `port` | `/dev/ttyTHS1` | serial device |
 | `params_file` | `config/controllers.yaml` | controller parameters |
 | `ekf_file` | `config/ekf.yaml` | EKF parameters |
 | `calibration_file` | `sphero_rvr_description/config/calibration.yaml` | shared calibration |
 
-Topics: `/cmd_vel` (`geometry_msgs/Twist`, in), `/odom` (wheel odometry), `/odometry/filtered`
+Topics: `/cmd_vel` (`geometry_msgs/TwistStamped`, in), `/odom` (wheel odometry), `/odometry/filtered`
 (EKF), `/imu/data`, `/joint_states`, `/tf`. `diff_drive_controller` stops the wheels 0.5 s after
 the last `/cmd_vel`; the firmware stops them 250 ms after the last serial command.
+
+The chassis and the camera share one TF tree: `odom → base_link → zed2i_camera_link → …`. The camera's
+mounting position comes from `whole_model.urdf.xacro`. The camera's own odometry is a topic only,
+`/zed2i/zed_node/odom`, and the EKF does not use it here. Nothing publishes `map → odom`; that is left
+to SLAM.
+
+`/cmd_vel` carries timestamps, so recorded commands line up with the sensor data:
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+- A plain `geometry_msgs/Twist` is ignored, without an error.
+- The 0.5 s timeout counts from the command's own timestamp, so a command that arrives late is
+  not executed. Keep the clocks in sync when you drive from another host (`setup_chrony.sh`): a
+  sender whose clock is behind loses commands, and one whose clock is ahead makes the robot stop
+  later by the same amount.
+
+### Middleware (Zenoh)
+
+The stack uses `rmw_zenoh_cpp` instead of FastDDS, see
+[`adopt-rmw-zenoh`](../openspec/changes/adopt-rmw-zenoh/proposal.md). Each host runs one Zenoh
+router as the systemd service `rmw-zenohd`. The laptop's router dials the robot's router over
+TCP, so nothing depends on multicast over Wi-Fi. Both hosts must run the same `ros-humble-*`
+versions; the Zenoh packages are held with `apt-mark`.
+
+```bash
+# 1. Same ROS versions on both hosts (ROS packages only; never upgrade JetPack/L4T this way)
+sudo apt update && sudo apt install --only-upgrade 'ros-humble-*'      # on both hosts
+scripts/setup_zenoh.sh --dump-versions > /tmp/laptop.txt                 # on the laptop
+ssh orin-sphero-wifi '~/ros2_ws/src/sphero_rvr/sphero_rvr_bringup/scripts/setup_zenoh.sh --dump-versions' > /tmp/robot.txt
+scripts/check_ros_versions.sh /tmp/laptop.txt /tmp/robot.txt             # must exit 0
+
+# 2. Install rmw_zenoh, hold it, start the router
+sudo scripts/setup_zenoh.sh robot                  # on the robot
+sudo scripts/setup_zenoh.sh laptop 10.42.50.10     # on the laptop (robot address)
+scripts/setup_zenoh.sh --print robot               # only print the systemd unit
+
+# 3. Environment: add these lines to ~/bashrc_aliases.sh on both hosts, then `ros2 daemon stop`
+scripts/setup_zenoh.sh --print-env    # export RMW_IMPLEMENTATION=rmw_zenoh_cpp / ROS_DOMAIN_ID=10
+```
+
+Without a running router, nodes start but see nothing (`systemctl status rmw-zenohd`). Every
+process must use the same RMW: a FastDDS process cannot see the Zenoh stack. To roll back,
+remove `RMW_IMPLEMENTATION` from `~/bashrc_aliases.sh` on both hosts and run `ros2 daemon stop`.
+To upgrade Zenoh, `apt-mark unhold` the packages on both hosts, upgrade both, re-run the version
+check, and hold them again.
 
 ## Running the tests
 
@@ -81,6 +132,8 @@ cd ~/ros2_ws
 colcon test --packages-select sphero_rvr_bringup && colcon test-result --verbose
 ```
 
+Under Zenoh, `test_rvr_mock_launch.py` needs the local router running (`rmw-zenohd`).
+
 ## Structure
 
 ```
@@ -88,7 +141,7 @@ config/            controllers.yaml, ekf.yaml
 python/rvr_bringup launch helpers (calibration merging)
 launch/            launch files
 tools/             rvr_characterise Python package (opt-in, needs the robot)
-scripts/           ros2 run entry points
+scripts/           ros2 run entry points; setup_chrony.sh, setup_zenoh.sh, check_ros_versions.sh
 test/characterise/ pytest suite for the tool
 test/bringup/      configuration tests; test_rvr_mock_launch.py runs the full stack with hardware:=mock
 test/              launch and tool tests

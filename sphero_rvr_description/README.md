@@ -13,15 +13,21 @@ platform used in this project (RVR base, housing, ZED 2i camera).
 ## Prerequisites
 
 - ROS 2 Humble with `robot_state_publisher`, `joint_state_publisher`, `xacro`, `rviz2`
-- For `whole_model.urdf.xacro` only: `zed2i_ros2_description` in the same workspace
-- At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`),
-  `ros2_control` mock components (`mock`), `gz_ros2_control` (`gazebo`) or
-  `topic_based_ros2_control` (`isaac`)
+- For `whole_model.urdf.xacro` only (optional): `zed_wrapper` (from `zed-ros2-wrapper`, with
+  the ZED SDK) in the same workspace, imported with
+  `vcs import src < src/sphero_rvr/sphero_rvr.repos`. The model uses its `zed_camera` macro and
+  mounts `zed2i_camera_link` on `base_link` at (0.08, 0, 0.142) m. The tests that need it are
+  skipped when it is absent
+- At run time the selected backend's plugin: `sphero_rvr_hardware` (`real`) or `ros2_control`
+  mock components (`mock`). `gazebo` (`gz_ros2_control`) and `isaac` (`topic_based_ros2_control`)
+  are placeholders for future simulation and are not declared as dependencies; install their
+  plugin yourself if you use them
 
 ## Installation
 
 ```bash
 cd ~/ros2_ws
+rosdep install --from-paths src/sphero_rvr/sphero_rvr_description --ignore-src -y
 colcon build --packages-select sphero_rvr_description
 source install/setup.bash
 ```
@@ -47,7 +53,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + ho
 |---|---|---|
 | `hardware` | `real` | `real` → `sphero_rvr_hardware/RvrSystemHardware`, `mock` → `mock_components/GenericSystem`, `gazebo` → `gz_ros2_control/GazeboSimSystem`, `isaac` → `topic_based_ros2_control/TopicBasedSystem`; anything else fails |
 | `prefix` | empty | prefix for every link and joint |
-| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation` |
+| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation`, `front_reversed` (which end of the RVR is the front; default `false`) |
 | `ticks_per_revolution`, `wheel_radius` | from the calibration file | overrides |
 | `port` | `/dev/ttyTHS1` | serial device (`real`) |
 | `io_thread_priority` | `60` | SCHED_FIFO priority of the serial I/O thread (`real`); 0 disables |

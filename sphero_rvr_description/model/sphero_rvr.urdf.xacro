@@ -5,7 +5,8 @@
   Arguments:
     prefix                frame/joint name prefix (default empty)
     hardware              ros2_control backend: real | mock | gazebo | isaac (default real)
-    calibration_file      YAML with ticks_per_revolution, wheel_radius, wheel_separation
+    calibration_file      YAML with ticks_per_revolution, wheel_radius, wheel_separation,
+                          front_reversed
     ticks_per_revolution  override of the calibration value (default: from the file)
     wheel_radius          override of the calibration value (default: from the file)
     port                  serial device for hardware:=real
@@ -33,6 +34,9 @@
                   value="${'$(arg ticks_per_revolution)' or calibration['ticks_per_revolution']}"/>
   <xacro:property name="wheel_radius"
                   value="${float('$(arg wheel_radius)' or calibration['wheel_radius'])}"/>
+
+  <xacro:property name="front_reversed"
+                  value="${calibration.get('front_reversed', False)}"/>
 
   <!-- Physical properties. Sphero publishes the RVR weight as about 1 kg; the split between
        body and wheels is an estimate until the parts are weighed. -->
