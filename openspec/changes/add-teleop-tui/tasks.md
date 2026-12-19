@@ -5,7 +5,7 @@ Every task starts with its failing test.
 - [x] 1.1 Package skeleton, key map and speed limits
 - [x] 1.2 Drive state: lock, hold to drive, stop burst
 - [x] 1.3 Link supervision
-- [ ] 1.4 Screen text
+- [x] 1.4 Screen text
 
 ## 2. Program
 
