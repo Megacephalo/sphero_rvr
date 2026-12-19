@@ -20,7 +20,8 @@ import xacro
 
 
 def _camera(params_file):
-    # The wrapper publishes odom -> zed2i_camera_link, beside odom -> base_link of the chassis.
+    # The wrapper publishes no TF: the camera is part of the robot model, below base_link. Its own
+    # odometry stays available on /zed2i/zed_node/odom.
     try:
         share = get_package_share_directory('zed_wrapper')
     except PackageNotFoundError as error:
@@ -29,7 +30,8 @@ def _camera(params_file):
     return IncludeLaunchDescription(
         PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'zed_camera.launch.py')),
         launch_arguments={'camera_model': 'zed2i', 'camera_name': 'zed2i',
-                          'publish_map_tf': 'false',
+                          'publish_tf': 'false', 'publish_map_tf': 'false',
+                          'publish_urdf': 'false',
                           'ros_params_override_path': params_file}.items())
 
 
@@ -37,7 +39,9 @@ def _setup(context):
     arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
     hardware, prefix = arg('hardware'), arg('prefix')
     use_ekf = arg('use_ekf').lower() == 'true'
-    camera = ([_camera(arg('zed_params_file'))] if arg('use_camera').lower() == 'true' else [])
+    use_camera = arg('use_camera').lower() == 'true'
+    camera = [_camera(arg('zed_params_file'))] if use_camera else []
+    model = 'whole_model.urdf.xacro' if use_camera else 'sphero_rvr.urdf.xacro'
     description_share = FindPackageShare('sphero_rvr_description').perform(context)
 
     out_dir = tempfile.mkdtemp(prefix='sphero_rvr_')
@@ -49,7 +53,7 @@ def _setup(context):
                             os.path.join(out_dir, 'ekf.yaml'))
 
     robot_description = xacro.process_file(
-        os.path.join(description_share, 'model', 'sphero_rvr.urdf.xacro'),
+        os.path.join(description_share, 'model', model),
         mappings={'hardware': hardware, 'prefix': prefix, 'port': arg('port'),
                   'calibration_file': arg('calibration_file'),
                   'controllers_file': controllers}).toxml()
@@ -88,7 +92,8 @@ def generate_launch_description():
                                           'their simulators)'),
         DeclareLaunchArgument('use_ekf', default_value='true', choices=['true', 'false']),
         DeclareLaunchArgument('use_camera', default_value='true', choices=['true', 'false'],
-                              description='start the ZED 2i (needs zed_wrapper)'),
+                              description='start the ZED 2i and add it to the robot model '
+                                          '(needs zed_wrapper)'),
         DeclareLaunchArgument('zed_params_file',
                               default_value=[bringup, '/config/zed_camera.yaml'],
                               description='zed_wrapper parameter overrides'),

@@ -65,7 +65,7 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odomet
 |---|---|---|
 | `hardware` | `real` | `real` or `mock` (Gazebo / Isaac Sim start `controller_manager` themselves) |
 | `use_ekf` | `true` | run `robot_localization`; the EKF then owns `odom → base_link` |
-| `use_camera` | `true` | start the ZED 2i through `zed_wrapper`: images, depth and IMU under `/zed2i/zed_node`, and `odom → zed2i_camera_link` |
+| `use_camera` | `true` | start the ZED 2i through `zed_wrapper` (images, depth, IMU and camera odometry under `/zed2i/zed_node`) and add the housing and the camera to the robot model |
 | `zed_params_file` | `config/zed_camera.yaml` | `zed_wrapper` parameter overrides |
 | `prefix` | empty | frame prefix; base frame is `<prefix>base_link` |
 | `port` | `/dev/ttyTHS1` | serial device |
@@ -77,9 +77,10 @@ Topics: `/cmd_vel` (`geometry_msgs/TwistStamped`, in), `/odom` (wheel odometry),
 (EKF), `/imu/data`, `/joint_states`, `/tf`. `diff_drive_controller` stops the wheels 0.5 s after
 the last `/cmd_vel`; the firmware stops them 250 ms after the last serial command.
 
-`odom → base_link` (chassis) and `odom → zed2i_camera_link` (camera odometry) are two independent
-estimates. They drift apart, and the camera's mounting position on the chassis is not in TF. Nothing
-publishes `map → odom` here; that is left to SLAM.
+The chassis and the camera share one TF tree: `odom → base_link → zed2i_camera_link → …`. The camera's
+mounting position comes from `whole_model.urdf.xacro`. The camera's own odometry is a topic only,
+`/zed2i/zed_node/odom`, and the EKF does not use it here. Nothing publishes `map → odom`; that is left
+to SLAM.
 
 `/cmd_vel` carries timestamps, so recorded commands line up with the sensor data:
 

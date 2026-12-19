@@ -12,6 +12,10 @@ through `zed_wrapper` when `use_camera` is true.
 - **WHEN** `rvr.launch.py` is expanded with default arguments
 - **THEN** it includes the ZED 2i camera beside the chassis, and no node publishes `map` -> `odom`
 
+#### Scenario: One TF tree
+- **WHEN** `use_camera` is true
+- **THEN** the camera frames are below the base frame in the robot model, and `zed_wrapper` publishes neither TF nor its own model
+
 #### Scenario: Camera package missing
 - **WHEN** `use_camera` is true and `zed_wrapper` is not installed
 - **THEN** the launch fails with a message that names `use_camera:=false`

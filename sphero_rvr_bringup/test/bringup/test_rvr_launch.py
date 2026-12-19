@@ -3,6 +3,7 @@
 import importlib.util
 import pathlib
 import subprocess
+from xml.etree import ElementTree
 
 from ament_index_python.packages import PackageNotFoundError
 from launch import LaunchContext
@@ -58,10 +59,42 @@ def test_chassis_and_camera_start_by_default(module):
     [camera] = cameras(context, actions)
     params_file = camera.pop('ros_params_override_path')
     assert params_file.endswith('config/zed_camera.yaml')
-    # map -> odom is left to SLAM; odom -> camera comes from the camera.
-    assert camera == {'camera_model': 'zed2i', 'camera_name': 'zed2i', 'publish_map_tf': 'false'}
+    # The robot model holds the camera, and odom -> base_link is the only path from odom.
+    assert camera == {'camera_model': 'zed2i', 'camera_name': 'zed2i', 'publish_tf': 'false',
+                      'publish_map_tf': 'false', 'publish_urdf': 'false'}
     nodes = {a.node_executable for a in actions if isinstance(a, Node)}
     assert {'ros2_control_node', 'robot_state_publisher', 'ekf_node'} <= nodes
+
+
+def parents(module, monkeypatch, **overrides):
+    """Expand the launch file; return {child link: parent link} of the robot model it publishes."""
+    documents, process = [], module.xacro.process_file
+
+    def spy(*args, **kwargs):
+        documents.append(process(*args, **kwargs))
+        return documents[-1]
+
+    monkeypatch.setattr(module.xacro, 'process_file', spy)
+    expand(module, **overrides)
+    [document] = documents
+    robot = ElementTree.fromstring(document.toxml())
+    return {j.find('child').get('link'): j.find('parent').get('link')
+            for j in robot.findall('joint')}
+
+
+@needs_zed_wrapper
+def test_camera_is_mounted_on_the_chassis_in_one_tf_tree(module, monkeypatch):
+    tree = parents(module, monkeypatch)
+    link, chain = 'zed2i_left_camera_optical_frame', []
+    while link in tree:
+        link = tree[link]
+        chain.append(link)
+    assert 'zed2i_camera_link' in chain and 'base_link' in chain
+
+
+def test_model_without_the_camera_has_no_camera_links(module, monkeypatch):
+    tree = parents(module, monkeypatch, use_camera='false')
+    assert not [link for link in tree if link.startswith('zed2i')]
 
 
 def test_chassis_alone_on_request(module):
