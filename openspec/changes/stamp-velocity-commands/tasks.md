@@ -7,7 +7,7 @@
 ## 2. Robot
 
 - [x] 2.1 Bring the branch to the robot, rebuild, and run the mock launch test there
-- [ ] 2.2 Drive the real robot with a timestamped command (confirm with the user first: robot suspended, or on a clear floor)
+- [x] 2.2 Drive the real robot with a timestamped command (confirm with the user first: robot suspended, or on a clear floor): done with the robot lifted, all four directions, wheels at rest within 0.6 s of the last command
 
 ## 3. After the merge into `main`
 
