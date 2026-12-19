@@ -15,4 +15,4 @@ Every task starts with its failing test.
 
 ## 3. Robot
 
-- [ ] 3.1 Drive the real robot from the laptop (confirm with the user first: robot suspended, or on a clear floor)
+- [x] 3.1 Drive the real robot from the laptop (confirm with the user first: robot suspended, or on a clear floor): done on 2026-12-19, the user drove it with the teleop program
