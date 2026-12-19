@@ -144,7 +144,7 @@ ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock        # 不需要�
 ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false        # diff_drive 發布 odom TF
 ros2 launch sphero_rvr_bringup rvr.launch.py port:=/dev/ttyUSB0
 ros2 launch sphero_rvr_description display.launch.py model:=platform   # RVR + 外殼 + ZED 2i
-ros2 run teleop_twist_keyboard teleop_twist_keyboard
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true -p frame_id:=base_link
 ```
 
 檢查狀態：
@@ -225,7 +225,7 @@ classDiagram
 | `sphero/imu` | `/imu/data` |
 | `/sphero/pose` | 移除，改用 `/odometry/filtered` |
 | 參數 `port ID` | 啟動參數 `port`／硬體參數 `port` |
-| 參數 `cmd_vel topic` | `/cmd_vel`（需要時在 launch 中 remap） |
+| 參數 `cmd_vel topic` | `/cmd_vel`，型別改為 `TwistStamped`（需要時在 launch 中 remap） |
 | 框架 `Sphero_RVR+_*` | `base_link`、`imu_link`、`left_wheel_link`… |
 
 #### 退役計畫（`retire-sphero-rvr-ros2`）

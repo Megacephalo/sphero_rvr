@@ -100,7 +100,7 @@ classDiagram
 | `stream_period_ms` | 否 | 33 | 33 ≤ v < 65536 | 請求的串流週期 |
 | `command_timeout_ms` | 否 | 250 | 0 < v < 65536 | 韌體看門狗 |
 | `max_wheel_speed` | 否 | 1.5 | > 0 | m/s，送出前會先限幅 |
-| `stale_data_timeout_ms` | 否 | 200 | > 0 | 超過這個時間沒有新編碼器資料，`read()` 回報錯誤 |
+| `stale_data_timeout_ms` | 否 | 200 | > 0 | 超過這個時間沒有新編碼器資料，`read()` 回報錯誤；連線後尚未收到第一筆資料時，從連線時起算 |
 | `imu_yaw_offset` | 否 | −π/2 | 任意 | RVR 本體座標到 `base_link` 的偏航角 |
 | `io_thread_priority` | 否 | 0 | 0–99 的整數 | `SCHED_FIFO` 優先權。模型預設傳入 60 |
 
@@ -142,9 +142,11 @@ flowchart TB
     A -- 否 --> B{"snap.motor_fault？"}
     B -- 是 --> E2["stop() 後回傳 ERROR"]
     B -- 否 --> C["堵轉：狀態由 false 變 true 時記錄 WARN<br/>（不是錯誤）"]
-    C --> D{"沒有 latest，或<br/>now − latest.received > stale_timeout？"}
+    C --> D{"now − latest.received > stale_timeout？<br/>（還沒有 latest 時，用連線時刻計算）"}
     D -- 是 --> E3["ERROR：no encoder data for > 200 ms"]
-    D -- 否 --> F{"latest.received ≠ last_ticks_.received？<br/>（有新樣本）"}
+    D -- 否 --> D2{"已有 latest？"}
+    D2 -- 否 --> K["OK"]
+    D2 -- 是 --> F{"latest.received ≠ last_ticks_.received？<br/>（有新樣本）"}
     F -- 否 --> H["position 維持不變<br/>velocity 維持上一個值"]
     F -- 是 --> G1["accumulated += tick_delta(last, latest)<br/>last_ticks_ = latest"]
     G1 --> G2["若有 previous 且 dt > 0：<br/>velocity = tick_delta(prev, latest) × 2π/tpr ÷ dt"]
@@ -152,7 +154,7 @@ flowchart TB
     H --> I
     H2 --> I{"有 IMU 感測器且有 IMU 資料？"}
     I -- 是 --> J["update_imu()"]
-    I -- 否 --> K["OK"]
+    I -- 否 --> K
     J --> K
 ```
 
@@ -356,7 +358,7 @@ sequenceDiagram
 
 | 控制器原始話題 | 對外話題 |
 |---|---|
-| `/diff_drive_controller/cmd_vel_unstamped` | `/cmd_vel` |
+| `/diff_drive_controller/cmd_vel` | `/cmd_vel` |
 | `/diff_drive_controller/odom` | `/odom` |
 | `/imu_sensor_broadcaster/imu` | `/imu/data` |
 
@@ -364,7 +366,7 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    TELEOP["任何 Twist 來源<br/>teleop_twist_keyboard / Nav2"] -->|"/cmd_vel<br/>Twist"| CM
+    TELEOP["任何 TwistStamped 來源<br/>例如 teleop_twist_keyboard（stamped:=true）"] -->|"/cmd_vel<br/>TwistStamped"| CM
     subgraph CM["ros2_control_node（controller_manager，50 Hz）"]
         DDC["diff_drive_controller"]
         JSB["joint_state_broadcaster"]
@@ -381,7 +383,7 @@ flowchart LR
 
 | 話題 | 型別 | 發布者 | 頻率（實測） |
 |---|---|---|---|
-| `/cmd_vel` | `geometry_msgs/Twist`（unstamped） | 使用者 | — |
+| `/cmd_vel` | `geometry_msgs/TwistStamped`（一般的 `Twist` 會被忽略） | 使用者 | — |
 | `/odom` | `nav_msgs/Odometry` | `diff_drive_controller` | 25 Hz |
 | `/odometry/filtered` | `nav_msgs/Odometry` | `ekf_filter_node` | 25 Hz |
 | `/imu/data` | `sensor_msgs/Imu`，frame `imu_link` | `imu_sensor_broadcaster` | 50 Hz（新資料約 24.5 Hz） |
@@ -397,7 +399,8 @@ flowchart LR
 | `open_loop` | false | 使用編碼器回授 |
 | `position_feedback` | true | 用關節位置（累加的 tick）計算里程計 |
 | `publish_rate` | 25 Hz | 配合資料頻率 |
-| `cmd_vel_timeout` | 0.5 s | 指令來源中斷時停車 |
+| `use_stamped_vel` | true | `/cmd_vel` 使用 `TwistStamped`，保留每則指令的時間戳記 |
+| `cmd_vel_timeout` | 0.5 s | 指令來源中斷時停車；從訊息的時間戳記起算，所以兩台主機的時鐘必須同步 |
 | `velocity_rolling_window_size` | 2 | 低延遲 |
 | `enable_odom_tf` | 啟動時設為 `not use_ekf` | 確保只有一個節點發布 `odom→base_link` |
 | 線速度限制 | ±1.0 m/s，加速度 ±1.0 m/s² | 硬體上限 1.5 m/s，保留餘裕 |

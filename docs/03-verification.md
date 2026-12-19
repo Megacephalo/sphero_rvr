@@ -89,6 +89,7 @@ classDiagram
 | 生命週期 | `ConfigureFailsWhenRobotDoesNotRespond`、`ActivationLatchesThePositionOrigin`、`DeactivationStopsTheRobot`、`CleanupDisconnects` |
 | 里程計 | `PositionIsAccumulatedFromTicks`、`VelocityUsesTheReceiveInterval`、`PositionAccumulatesAcrossCounterWrap`、`NoNewSampleKeepsPositionAndVelocity` |
 | 指令 | `WriteConvertsRadiansPerSecondToMetresPerSecond`、`NonFiniteCommandIsSentAsZero` |
+| 啟動 | `WaitingForTheFirstEncoderSampleIsNotAnError`、`NoFirstEncoderSampleWithinTheTimeoutIsAnError`、`FirstEncoderSampleAfterActivationIsThePositionOrigin` |
 | 錯誤 | `StaleEncoderDataIsAnError`、`TransportErrorIsAnError`、`MotorFaultIsAnErrorAndStopsTheRobot`、`MotorStallIsNotAnError` |
 | IMU | `ImuIsConvertedToSiUnitsInTheBaseFrame` |
 | 即時排程 | `IoThreadPriorityIsPassedToTheDevice`、`IoThreadPriorityDefaultsToNormalScheduling`、`RefusedIoThreadPriorityIsNotFatal` |
@@ -102,6 +103,8 @@ classDiagram
 2. `test_2_constant_command_moves_the_odometry`：持續發送 `/cmd_vel` 時，`/odom` 會前進。
 3. `test_3_wheels_stop_when_commands_stop`：停止發送指令後，輪子會停止（驗證 `cmd_vel_timeout`）。
 4. `test_4_only_the_ekf_publishes_odom_tf`：只有 EKF 發布 `odom→base_link`。
+5. `test_5_cmd_vel_accepts_only_timestamped_commands`：`/cmd_vel` 只接受 `TwistStamped`。
+6. `test_6_late_commands_are_not_executed`：時間戳記過舊的指令不會被執行。
 
 ### 黃金封包的雙重驗證
 

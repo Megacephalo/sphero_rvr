@@ -89,7 +89,7 @@ flowchart TB
 
 ```mermaid
 flowchart LR
-    TW["/cmd_vel<br/>geometry_msgs/Twist"] --> DDC["diff_drive_controller"]
+    TW["/cmd_vel<br/>geometry_msgs/TwistStamped"] --> DDC["diff_drive_controller"]
     DDC -->|"velocity 指令介面<br/>rad/s"| HWW["RvrSystemHardware::write()"]
     HWW -->|"rad/s × r = m/s"| CL["RvrClient::drive_tank_si()"]
     CL -->|"DID 0x16 CID 0x32<br/>fire-and-forget"| SER["PosixSerialTransport"]
@@ -136,8 +136,8 @@ flowchart LR
 
 | 層級 | 觸發條件 | 反應 | 設定位置 |
 |---|---|---|---|
-| 指令來源 | `/cmd_vel` 停止超過 0.5 s | `diff_drive_controller` 輸出 0 | `controllers.yaml` 的 `cmd_vel_timeout` |
-| 外掛 | 編碼器資料超過 200 ms 沒更新、I/O 錯誤、馬達故障 | `read()` 回傳 ERROR；馬達故障時還會先 `stop()` | `stale_data_timeout_ms` |
+| 指令來源 | 最後一則 `/cmd_vel` 的時間戳記已超過 0.5 s | `diff_drive_controller` 輸出 0 | `controllers.yaml` 的 `cmd_vel_timeout` |
+| 外掛 | 編碼器資料超過 200 ms 沒更新（連線後尚未收到第一筆時，從連線時起算）、I/O 錯誤、馬達故障 | `read()` 回傳 ERROR；馬達故障時還會先 `stop()` | `stale_data_timeout_ms` |
 | 生命週期 | deactivate、cleanup、shutdown | 送出 `drive(0,0)`、停止串流、關閉傳輸 | — |
 | 韌體 | 250 ms 內沒有新的驅動指令（主機當機） | 機器人自行停車，實測約 400 ms 內完全停止 | `command_timeout_ms` |
 
