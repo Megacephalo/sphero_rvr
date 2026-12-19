@@ -161,6 +161,7 @@ RvrSystemHardware::CallbackReturn RvrSystemHardware::on_configure(const rclcpp_l
     device_.reset();
     return CallbackReturn::ERROR;
   }
+  connected_at_ = device_->now();
   RCLCPP_INFO(logger(), "connected to the RVR on %s", params_.port.c_str());
   if (params_.io_thread_priority > 0 && !device_->io_realtime()) {
     RCLCPP_WARN(logger(),
@@ -232,11 +233,13 @@ hardware_interface::return_type RvrSystemHardware::read(
     }
     reported_stall_[m] = snap.stalled[m];
   }
-  if (!snap.latest || device_->now() - snap.latest->received > stale_timeout_) {
+  const auto last_heard = snap.latest ? snap.latest->received : connected_at_;
+  if (device_->now() - last_heard > stale_timeout_) {
     RCLCPP_ERROR(logger(), "no encoder data for more than %ld ms",
       static_cast<long>(stale_timeout_.count()));
     return hardware_interface::return_type::ERROR;
   }
+  if (!snap.latest) {return hardware_interface::return_type::OK;}  // first sample on its way
 
   const double rad_per_tick = 2.0 * kPi / ticks_per_revolution_;
   if (!last_ticks_) {last_ticks_ = snap.latest;}

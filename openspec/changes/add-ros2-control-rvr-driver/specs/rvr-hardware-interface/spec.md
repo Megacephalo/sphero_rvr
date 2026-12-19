@@ -91,11 +91,20 @@ at the controller-manager update rate. Non-finite commands SHALL be sent as 0.
 ### Requirement: Stale-data and fault safety
 `read()` SHALL return `ERROR` (so that `controller_manager` deactivates the hardware) when no
 encoder sample has been received for longer than `stale_data_timeout_ms` or the transport
-reports an I/O error. A motor-fault notification SHALL also cause `read()` to return
+reports an I/O error. Until the first sample arrives, that time SHALL be counted from the
+moment the robot was connected. A motor-fault notification SHALL also cause `read()` to return
 `ERROR`. A motor-stall notification SHALL be logged (throttled) but SHALL NOT stop the robot.
 
 #### Scenario: Encoder stream stops
 - **WHEN** the last encoder sample is 250 ms old with a 200 ms stale timeout
+- **THEN** `read()` returns `ERROR`
+
+#### Scenario: First encoder sample still on its way
+- **WHEN** `read()` is called 20 ms after connecting and no encoder sample has arrived yet
+- **THEN** `read()` returns `OK` and the joint states stay at zero
+
+#### Scenario: Encoder stream never starts
+- **WHEN** no encoder sample has arrived 210 ms after connecting with a 200 ms stale timeout
 - **THEN** `read()` returns `ERROR`
 
 #### Scenario: Motor fault
