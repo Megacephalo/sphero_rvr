@@ -348,6 +348,42 @@ TEST_F(HardwareTest, StaleEncoderDataIsAnError)
   EXPECT_EQ(read(), return_type::ERROR);
 }
 
+TEST_F(HardwareTest, WaitingForTheFirstEncoderSampleIsNotAnError)
+{
+  bring_up();
+  EXPECT_EQ(read(), return_type::OK);
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  state->now += milliseconds(190);
+  EXPECT_EQ(read(), return_type::OK);
+  EXPECT_DOUBLE_EQ(state_value("left_wheel_joint/position"), 0.0);
+  EXPECT_DOUBLE_EQ(state_value("left_wheel_joint/velocity"), 0.0);
+}
+
+TEST_F(HardwareTest, NoFirstEncoderSampleWithinTheTimeoutIsAnError)
+{
+  bring_up();
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  state->now += milliseconds(210);
+  EXPECT_EQ(read(), return_type::ERROR);
+}
+
+TEST_F(HardwareTest, FirstEncoderSampleAfterActivationIsThePositionOrigin)
+{
+  bring_up();
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  ASSERT_EQ(read(), return_type::OK);
+  state->now += milliseconds(40);
+  state->snapshot.latest = ticks(5000, -3000, state->now);
+  ASSERT_EQ(read(), return_type::OK);
+  EXPECT_DOUBLE_EQ(state_value("left_wheel_joint/position"), 0.0);
+  state->now += milliseconds(40);
+  state->snapshot.previous = state->snapshot.latest;
+  state->snapshot.latest = ticks(6000, -3000, state->now);
+  ASSERT_EQ(read(), return_type::OK);
+  EXPECT_NEAR(state_value("left_wheel_joint/position"), 2.0 * kPi, 1e-9);
+  EXPECT_DOUBLE_EQ(state_value("right_wheel_joint/position"), 0.0);
+}
+
 TEST_F(HardwareTest, TransportErrorIsAnError)
 {
   bring_up();

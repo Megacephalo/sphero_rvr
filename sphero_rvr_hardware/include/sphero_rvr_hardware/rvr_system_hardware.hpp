@@ -57,6 +57,7 @@ private:
   double wheel_radius_ = 0.0;
   double imu_yaw_offset_ = 0.0;
   std::chrono::milliseconds stale_timeout_{200};
+  sphero_rvr_core::TimePoint connected_at_{};  ///< the first sample is due within stale_timeout_
 
   std::array<std::size_t, 2> joint_index_{0, 1};  ///< kLeft/kRight -> info_.joints index
   std::array<double, 2> position_{0.0, 0.0};
