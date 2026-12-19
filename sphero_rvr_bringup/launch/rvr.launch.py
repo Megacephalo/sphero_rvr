@@ -34,7 +34,7 @@ def _setup(context):
                   'calibration_file': arg('calibration_file'),
                   'controllers_file': controllers}).toxml()
 
-    remaps = [('/diff_drive_controller/cmd_vel_unstamped', '/cmd_vel'),
+    remaps = [('/diff_drive_controller/cmd_vel', '/cmd_vel'),
               ('/diff_drive_controller/odom', '/odom'),
               ('/imu_sensor_broadcaster/imu', '/imu/data')]
 

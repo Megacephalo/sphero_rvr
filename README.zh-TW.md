@@ -49,8 +49,14 @@ ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # 無硬體
 ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯示模型
 ```
 
-可用任何發布 `geometry_msgs/Twist` 至 `/cmd_vel` 的程式操控，例如
-`ros2 run teleop_twist_keyboard teleop_twist_keyboard`。輸出：`/odom`（輪式里程計）、
+可用任何發布 `geometry_msgs/TwistStamped` 至 `/cmd_vel` 的程式操控，例如
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+一般的 `Twist` 會被忽略。輸出：`/odom`（輪式里程計）、
 `/odometry/filtered`（EKF）、`/imu/data`、`/joint_states`、`/tf`。各套件的 README 列出所有參數。
 
 ## 部署到 Jetson Orin
@@ -86,7 +92,7 @@ UART 同時只能由一個程式使用：請先停止舊的 `sphero_rvr_ros2` �
 | 話題 `sphero/odom/unfiltered` | `/odom`（輪式里程計）或 `/odometry/filtered`（EKF） |
 | 話題 `sphero/imu` | `/imu/data` |
 | 參數 `port ID` | 啟動參數 `port`／硬體參數 `port` |
-| 參數 `cmd_vel topic` | `/cmd_vel`（需要時於啟動時重新映射） |
+| 參數 `cmd_vel topic` | `/cmd_vel`，型別改為 `TwistStamped`（需要時於啟動時重新映射） |
 | 座標框架 `Sphero_RVR+_*` | `base_link`、`imu_link`、`left_wheel_link` 等 |
 
 ## 執行測試

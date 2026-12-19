@@ -70,9 +70,22 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odomet
 | `ekf_file` | `config/ekf.yaml` | EKF parameters |
 | `calibration_file` | `sphero_rvr_description/config/calibration.yaml` | shared calibration |
 
-Topics: `/cmd_vel` (`geometry_msgs/Twist`, in), `/odom` (wheel odometry), `/odometry/filtered`
+Topics: `/cmd_vel` (`geometry_msgs/TwistStamped`, in), `/odom` (wheel odometry), `/odometry/filtered`
 (EKF), `/imu/data`, `/joint_states`, `/tf`. `diff_drive_controller` stops the wheels 0.5 s after
 the last `/cmd_vel`; the firmware stops them 250 ms after the last serial command.
+
+`/cmd_vel` carries timestamps, so recorded commands line up with the sensor data:
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+- A plain `geometry_msgs/Twist` is ignored, without an error.
+- The 0.5 s timeout counts from the command's own timestamp, so a command that arrives late is
+  not executed. Keep the clocks in sync when you drive from another host (`setup_chrony.sh`): a
+  sender whose clock is behind loses commands, and one whose clock is ahead makes the robot stop
+  later by the same amount.
 
 ### Middleware (Zenoh)
 

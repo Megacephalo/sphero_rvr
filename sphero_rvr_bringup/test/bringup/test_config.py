@@ -35,6 +35,10 @@ def test_diff_drive_uses_driven_joints_and_watchdog():
     assert p['cmd_vel_timeout'] == pytest.approx(0.5)
 
 
+def test_diff_drive_takes_timestamped_commands():
+    assert ddc(yaml.safe_load(CONTROLLERS.read_text()))['use_stamped_vel'] is True
+
+
 def test_calibration_is_merged_into_the_controller():
     merged = params.controller_parameters(CONTROLLERS, CALIBRATION, use_ekf=False)
     cal = yaml.safe_load(CALIBRATION.read_text())

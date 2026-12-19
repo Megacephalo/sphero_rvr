@@ -163,7 +163,7 @@ def test_gazebo_backend_exposes_the_standard_topics():
     plugin = next(p for p in model(hardware='gazebo').iter('plugin')
                   if p.get('filename') == 'gz_ros2_control-system')
     remaps = {r.text.strip() for r in plugin.iter('remapping')}
-    assert '/diff_drive_controller/cmd_vel_unstamped:=/cmd_vel' in remaps
+    assert '/diff_drive_controller/cmd_vel:=/cmd_vel' in remaps
     assert '/diff_drive_controller/odom:=/odom' in remaps
     assert '/imu_sensor_broadcaster/imu:=/imu/data' in remaps
 

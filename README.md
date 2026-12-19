@@ -51,8 +51,14 @@ ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # no hardware
 ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 ```
 
-Drive with any `geometry_msgs/Twist` source on `/cmd_vel`, e.g.
-`ros2 run teleop_twist_keyboard teleop_twist_keyboard`. Outputs: `/odom` (wheel odometry),
+Drive with any `geometry_msgs/TwistStamped` source on `/cmd_vel`, e.g.
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+A plain `Twist` is ignored. Outputs: `/odom` (wheel odometry),
 `/odometry/filtered` (EKF), `/imu/data`, `/joint_states`, `/tf`. Package READMEs list every
 argument and parameter.
 
@@ -92,7 +98,7 @@ Only one program may own the UART: stop the legacy `sphero_rvr_ros2` node (or an
 | topic `sphero/odom/unfiltered` | `/odom` (wheel odometry) or `/odometry/filtered` (EKF) |
 | topic `sphero/imu` | `/imu/data` |
 | parameter `port ID` | launch argument `port` / hardware parameter `port` |
-| parameter `cmd_vel topic` | `/cmd_vel` (remap at launch if needed) |
+| parameter `cmd_vel topic` | `/cmd_vel`, now `TwistStamped` (remap at launch if needed) |
 | frames `Sphero_RVR+_*` | `base_link`, `imu_link`, `left_wheel_link`, … |
 
 ## Running the tests

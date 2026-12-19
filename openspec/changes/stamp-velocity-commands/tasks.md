@@ -1,8 +1,8 @@
 ## 1. Stack
 
-- [ ] 1.1 Failing tests: `use_stamped_vel` in `controllers.yaml`, Gazebo remap, and the mock launch test driving with `TwistStamped` (topic type, motion, late command, stop)
-- [ ] 1.2 Set `use_stamped_vel: true`; remap `/diff_drive_controller/cmd_vel` in `rvr.launch.py` and `sphero_rvr.gazebo.xacro`; update the READMEs in English and Traditional Chinese
-- [ ] 1.3 Full test suite passes on the laptop
+- [x] 1.1 Failing tests: `use_stamped_vel` in `controllers.yaml`, Gazebo remap, and the mock launch test driving with `TwistStamped` (topic type, motion, late command, stop)
+- [x] 1.2 Set `use_stamped_vel: true`; remap `/diff_drive_controller/cmd_vel` in `rvr.launch.py` and `sphero_rvr.gazebo.xacro`; update the READMEs in English and Traditional Chinese
+- [x] 1.3 Full test suite passes on the laptop
 
 ## 2. Robot
 

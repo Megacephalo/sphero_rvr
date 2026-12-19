@@ -67,9 +67,21 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪
 | `ekf_file` | `config/ekf.yaml` | EKF 參數 |
 | `calibration_file` | `sphero_rvr_description/config/calibration.yaml` | 共用校正檔 |
 
-話題：`/cmd_vel`（`geometry_msgs/Twist`，輸入）、`/odom`（輪式里程計）、`/odometry/filtered`（EKF）、
+話題：`/cmd_vel`（`geometry_msgs/TwistStamped`，輸入）、`/odom`（輪式里程計）、`/odometry/filtered`（EKF）、
 `/imu/data`、`/joint_states`、`/tf`。`diff_drive_controller` 會在最後一則 `/cmd_vel` 0.5 秒後停止輪子；
 韌體則在最後一道序列指令 250 ms 後停止馬達。
+
+`/cmd_vel` 帶有時間戳記，錄下的指令可以和感測器資料對齊：
+
+```bash
+ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args \
+  -p stamped:=true -p frame_id:=base_link
+```
+
+- 一般的 `geometry_msgs/Twist` 會被忽略，而且不會出現錯誤訊息。
+- 0.5 秒逾時從指令本身的時間戳記起算，因此太晚送達的指令不會執行。從另一台主機操控時，
+  請保持兩邊時鐘同步（`setup_chrony.sh`）：發送端時鐘較慢時，指令會遺失；時鐘較快時，
+  機器人會晚同樣的時間才停下。
 
 ### 中介軟體（Zenoh）
 
