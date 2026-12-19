@@ -52,8 +52,9 @@ ros2 run sphero_rvr_bringup rvr_characterise calibrate \
 ### 啟動檔
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py                      # 實體機器人 —— 收到 /cmd_vel 時機器人會移動
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock       # 無硬體
+ros2 launch sphero_rvr_bringup rvr.launch.py                      # 底盤加 ZED 2i —— 收到 /cmd_vel 時機器人會移動
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false    # 只啟動底盤
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # 無硬體
 ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪式里程計
 ```
 
@@ -61,6 +62,8 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪
 |---|---|---|
 | `hardware` | `real` | `real` 或 `mock`（Gazebo / Isaac Sim 會自行啟動 `controller_manager`） |
 | `use_ekf` | `true` | 啟動 `robot_localization`；此時由 EKF 發布 `odom → base_link` |
+| `use_camera` | `true` | 透過 `zed_wrapper` 啟動 ZED 2i：影像、深度與 IMU 位於 `/zed2i/zed_node`，並發布 `odom → zed2i_camera_link` |
+| `zed_params_file` | `config/zed_camera.yaml` | `zed_wrapper` 的參數覆寫檔 |
 | `prefix` | 空字串 | 座標框架前綴；base 框架為 `<prefix>base_link` |
 | `port` | `/dev/ttyTHS1` | 序列埠裝置 |
 | `params_file` | `config/controllers.yaml` | 控制器參數 |
@@ -70,6 +73,9 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # 僅使用輪
 話題：`/cmd_vel`（`geometry_msgs/TwistStamped`，輸入）、`/odom`（輪式里程計）、`/odometry/filtered`（EKF）、
 `/imu/data`、`/joint_states`、`/tf`。`diff_drive_controller` 會在最後一則 `/cmd_vel` 0.5 秒後停止輪子；
 韌體則在最後一道序列指令 250 ms 後停止馬達。
+
+`odom → base_link`（底盤）與 `odom → zed2i_camera_link`（相機里程計）是兩個獨立的估計，會逐漸偏離彼此；
+相機在底盤上的安裝位置不在 TF 中。這裡沒有節點發布 `map → odom`，該轉換留給 SLAM。
 
 `/cmd_vel` 帶有時間戳記，錄下的指令可以和感測器資料對齊：
 

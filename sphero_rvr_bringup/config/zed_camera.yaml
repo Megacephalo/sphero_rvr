@@ -1,0 +1,10 @@
+# zed_wrapper overrides for rvr.launch.py, loaded on top of the wrapper's own configuration.
+# The camera's odometry is plain 6 DoF and never jumps: no area memory, no loop-closure resets.
+# Loops are closed later by SLAM, which owns map -> odom.
+---
+/**:
+    ros__parameters:
+        pos_tracking:
+            pos_tracking_mode: 'GEN_3'
+            area_memory: false
+            reset_odom_with_loop_closure: false

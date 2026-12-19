@@ -1,12 +1,17 @@
 # Copyright (c) 2026 Charly Huang. MIT License.
-"""Bring up the Sphero RVR: description, ros2_control, controllers and (optionally) the EKF."""
+"""Bring up the Sphero RVR: description, ros2_control, controllers, the EKF and the ZED 2i.
+
+The single entry point of the ROS stack. The EKF and the camera can be switched off.
+"""
 
 import os
 import tempfile
 
+from ament_index_python.packages import get_package_share_directory, PackageNotFoundError
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, OpaqueFunction
+from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription, OpaqueFunction
 from launch.conditions import IfCondition
+from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
@@ -14,10 +19,25 @@ from rvr_bringup import params
 import xacro
 
 
+def _camera(params_file):
+    # The wrapper publishes odom -> zed2i_camera_link, beside odom -> base_link of the chassis.
+    try:
+        share = get_package_share_directory('zed_wrapper')
+    except PackageNotFoundError as error:
+        raise RuntimeError('zed_wrapper is not installed: build zed-ros2-wrapper, or pass '
+                           'use_camera:=false to start the chassis alone') from error
+    return IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(share, 'launch', 'zed_camera.launch.py')),
+        launch_arguments={'camera_model': 'zed2i', 'camera_name': 'zed2i',
+                          'publish_map_tf': 'false',
+                          'ros_params_override_path': params_file}.items())
+
+
 def _setup(context):
     arg = lambda name: LaunchConfiguration(name).perform(context)  # noqa: E731
     hardware, prefix = arg('hardware'), arg('prefix')
     use_ekf = arg('use_ekf').lower() == 'true'
+    camera = ([_camera(arg('zed_params_file'))] if arg('use_camera').lower() == 'true' else [])
     description_share = FindPackageShare('sphero_rvr_description').perform(context)
 
     out_dir = tempfile.mkdtemp(prefix='sphero_rvr_')
@@ -55,6 +75,7 @@ def _setup(context):
         Node(package='robot_localization', executable='ekf_node', name='ekf_filter_node',
              parameters=[ekf], output='screen',
              condition=IfCondition(str(use_ekf).lower())),
+        *camera,
     ]
 
 
@@ -66,6 +87,11 @@ def generate_launch_description():
                               description='ros2_control backend (gazebo/isaac are started by '
                                           'their simulators)'),
         DeclareLaunchArgument('use_ekf', default_value='true', choices=['true', 'false']),
+        DeclareLaunchArgument('use_camera', default_value='true', choices=['true', 'false'],
+                              description='start the ZED 2i (needs zed_wrapper)'),
+        DeclareLaunchArgument('zed_params_file',
+                              default_value=[bringup, '/config/zed_camera.yaml'],
+                              description='zed_wrapper parameter overrides'),
         DeclareLaunchArgument('prefix', default_value='',
                               description='frame prefix; the base frame is <prefix>base_link'),
         DeclareLaunchArgument('port', default_value='/dev/ttyTHS1'),

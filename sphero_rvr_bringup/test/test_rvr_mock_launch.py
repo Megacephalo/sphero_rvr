@@ -27,7 +27,8 @@ def generate_test_description():
     return launch.LaunchDescription([
         launch.actions.IncludeLaunchDescription(
             PythonLaunchDescriptionSource(launch_file),
-            launch_arguments={'hardware': 'mock', 'use_ekf': 'true'}.items()),
+            launch_arguments={'hardware': 'mock', 'use_ekf': 'true',
+                              'use_camera': 'false'}.items()),
         launch_testing.actions.ReadyToTest(),
     ])
 

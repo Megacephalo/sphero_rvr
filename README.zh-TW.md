@@ -31,8 +31,9 @@ colcon build --packages-up-to sphero_rvr_bringup
 source install/setup.bash
 ```
 
-選用：完整感測器平台模型（`whole_model.urdf.xacro`、`model:=platform`）還需要
-`zed2i_ros2_description`，這個套件無法由 rosdep 安裝，請在執行 `rosdep install` 前先匯入：
+啟動檔也會啟動 ZED 2i，因此需要 `zed-ros2-wrapper`、ZED SDK 與 CUDA；沒有這些時請加上 `use_camera:=false`。
+完整感測器平台模型（`whole_model.urdf.xacro`、`model:=platform`）則需要 `zed2i_ros2_description`。
+兩者都無法由 rosdep 安裝，請在執行 `rosdep install` 前先匯入：
 
 ```bash
 cd ~/ros2_ws && vcs import src < src/sphero_rvr/sphero_rvr.repos   # 需要 python3-vcstool
@@ -44,8 +45,9 @@ cd ~/ros2_ws && vcs import src < src/sphero_rvr/sphero_rvr.repos   # 需要 pyth
 ## 執行
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # 實體機器人 —— 收到 /cmd_vel 會移動
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # 無硬體
+ros2 launch sphero_rvr_bringup rvr.launch.py                  # 實體機器人與 ZED 2i —— 收到 /cmd_vel 會移動
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false                  # 不啟動相機
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # 無硬體
 ros2 launch sphero_rvr_description display.launch.py          # 在 RViz 中顯示模型
 ```
 
@@ -115,7 +117,7 @@ colcon test-result --verbose
 
 ```
 sphero_rvr/
-├── sphero_rvr.repos           選用的原始碼相依套件，供 vcs import 使用（zed2i_ros2_description）
+├── sphero_rvr.repos           選用的原始碼相依套件，供 vcs import 使用（zed-ros2-wrapper、zed2i_ros2_description）
 ├── openspec/                  規格與變更提案（規格驅動工作流程）
 ├── sphero_rvr_core/           不依賴 ROS 的 C++ 函式庫：通訊協定、序列傳輸、RVR 用戶端
 ├── sphero_rvr_hardware/       ros2_control SystemInterface 外掛

@@ -6,3 +6,8 @@ repositories:
     type: git
     url: https://github.com/Megacephalo/zed2i_ros2_description.git
     version: main
+  # The ZED 2i of rvr.launch.py (use_camera, on by default). Needs the ZED SDK and CUDA.
+  zed-ros2-wrapper:
+    type: git
+    url: https://github.com/stereolabs/zed-ros2-wrapper.git
+    version: master

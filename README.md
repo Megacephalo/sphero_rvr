@@ -33,8 +33,10 @@ colcon build --packages-up-to sphero_rvr_bringup
 source install/setup.bash
 ```
 
-Optional: the full sensor platform model (`whole_model.urdf.xacro`, `model:=platform`) also needs
-`zed2i_ros2_description`, which rosdep cannot install. Import it before `rosdep install`:
+The launch file also starts the ZED 2i, which needs `zed-ros2-wrapper`, the ZED SDK and CUDA; without
+them pass `use_camera:=false`. The full sensor platform model (`whole_model.urdf.xacro`,
+`model:=platform`) needs `zed2i_ros2_description`. rosdep can install neither, so import them before
+`rosdep install`:
 
 ```bash
 cd ~/ros2_ws && vcs import src < src/sphero_rvr/sphero_rvr.repos   # needs python3-vcstool
@@ -46,8 +48,9 @@ Isaac Sim integration; their plugins are deliberately not declared as dependenci
 ## Running
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=real   # real robot — moves on /cmd_vel
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock   # no hardware
+ros2 launch sphero_rvr_bringup rvr.launch.py                  # real robot and ZED 2i — moves on /cmd_vel
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false                  # without the camera
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # no hardware
 ros2 launch sphero_rvr_description display.launch.py          # model in RViz
 ```
 
@@ -123,7 +126,7 @@ and are never run by `colcon test`.
 
 ```
 sphero_rvr/
-├── sphero_rvr.repos           optional source dependencies for vcs import (zed2i_ros2_description)
+├── sphero_rvr.repos           optional source dependencies for vcs import (zed-ros2-wrapper, zed2i_ros2_description)
 ├── openspec/                  specifications and change proposals (spec-driven workflow)
 ├── sphero_rvr_core/           ROS-free C++ library: protocol, serial transport, RVR client
 ├── sphero_rvr_hardware/       ros2_control SystemInterface plugin

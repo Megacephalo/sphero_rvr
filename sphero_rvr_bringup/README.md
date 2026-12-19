@@ -55,8 +55,9 @@ rejected ("not on the floor").
 ### Launch files
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py                      # real robot — the robot moves on /cmd_vel
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock       # no hardware
+ros2 launch sphero_rvr_bringup rvr.launch.py                      # chassis + ZED 2i — the robot moves on /cmd_vel
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false    # chassis alone
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # no hardware
 ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odometry only
 ```
 
@@ -64,6 +65,8 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odomet
 |---|---|---|
 | `hardware` | `real` | `real` or `mock` (Gazebo / Isaac Sim start `controller_manager` themselves) |
 | `use_ekf` | `true` | run `robot_localization`; the EKF then owns `odom → base_link` |
+| `use_camera` | `true` | start the ZED 2i through `zed_wrapper`: images, depth and IMU under `/zed2i/zed_node`, and `odom → zed2i_camera_link` |
+| `zed_params_file` | `config/zed_camera.yaml` | `zed_wrapper` parameter overrides |
 | `prefix` | empty | frame prefix; base frame is `<prefix>base_link` |
 | `port` | `/dev/ttyTHS1` | serial device |
 | `params_file` | `config/controllers.yaml` | controller parameters |
@@ -73,6 +76,10 @@ ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false       # wheel odomet
 Topics: `/cmd_vel` (`geometry_msgs/TwistStamped`, in), `/odom` (wheel odometry), `/odometry/filtered`
 (EKF), `/imu/data`, `/joint_states`, `/tf`. `diff_drive_controller` stops the wheels 0.5 s after
 the last `/cmd_vel`; the firmware stops them 250 ms after the last serial command.
+
+`odom → base_link` (chassis) and `odom → zed2i_camera_link` (camera odometry) are two independent
+estimates. They drift apart, and the camera's mounting position on the chassis is not in TF. Nothing
+publishes `map → odom` here; that is left to SLAM.
 
 `/cmd_vel` carries timestamps, so recorded commands line up with the sensor data:
 

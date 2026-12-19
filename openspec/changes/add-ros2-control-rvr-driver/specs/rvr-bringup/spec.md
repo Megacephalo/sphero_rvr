@@ -4,8 +4,17 @@
 `sphero_rvr_bringup` SHALL provide `rvr.launch.py` that starts `robot_state_publisher`,
 `controller_manager` (`ros2_control_node`), and spawns `joint_state_broadcaster`,
 `imu_sensor_broadcaster` and `diff_drive_controller`, with launch arguments `hardware`
-(default `real`), `use_ekf` (default `true`), `prefix`, `port`, `params_file`, `ekf_file` and
-`calibration_file`.
+(default `real`), `use_ekf` (default `true`), `use_camera` (default `true`), `prefix`, `port`,
+`params_file`, `ekf_file`, `zed_params_file` and `calibration_file`. It SHALL also start the ZED 2i
+through `zed_wrapper` when `use_camera` is true.
+
+#### Scenario: Camera by default
+- **WHEN** `rvr.launch.py` is expanded with default arguments
+- **THEN** it includes the ZED 2i camera beside the chassis, and no node publishes `map` -> `odom`
+
+#### Scenario: Camera package missing
+- **WHEN** `use_camera` is true and `zed_wrapper` is not installed
+- **THEN** the launch fails with a message that names `use_camera:=false`
 
 #### Scenario: Mock bringup comes up
 - **WHEN** `rvr.launch.py hardware:=mock` is launched in a launch_testing test
