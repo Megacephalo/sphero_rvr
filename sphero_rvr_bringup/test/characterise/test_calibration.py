@@ -91,6 +91,17 @@ def test_calibration_file_contains_values_and_statistics(tmp_path):
     assert data['statistics']['wheel_separation'] == {'trials': 3, 'stdev': 0.004}
 
 
+def test_recalibrating_keeps_which_end_is_the_front(tmp_path):
+    out = tmp_path / 'calibration.yaml'
+    out.write_text('wheel_radius: 0.05\nfront_reversed: true\n')
+    cal.write_calibration(out, tpr=cal.Estimate(1610.6, 1.1, 6),
+                          radius=cal.Estimate(0.0327, 0.0001, 5),
+                          separation=cal.Estimate(0.21, 0.004, 3))
+    data = yaml.safe_load(out.read_text())
+    assert data['front_reversed'] is True
+    assert data['wheel_radius'] == pytest.approx(0.0327)
+
+
 def test_calibrate_command_writes_the_file_without_a_serial_port(tmp_path):
     from rvr_characterise import cli
     spin = write_csv(tmp_path / 'spin.csv', spin_rows(360.0, 0.6))

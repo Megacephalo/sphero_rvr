@@ -5,6 +5,9 @@
 #                       x 2*pi*wheel_radius.
 # wheel_separation:     geometric track width; the effective (slip-affected) value still has to
 #                       be measured with the robot on the floor (task 9.2).
+# front_reversed:       true when the robot's front (+x, where the camera looks) is the RVR's
+#                       own rear. The driver then swaps and negates the tracks and turns the IMU.
 ticks_per_revolution: 1610.6
 wheel_radius: 0.033
 wheel_separation: 0.18
+front_reversed: true

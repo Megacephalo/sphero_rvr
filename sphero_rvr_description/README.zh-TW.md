@@ -49,7 +49,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + �
 |---|---|---|
 | `hardware` | `real` | `real` → `sphero_rvr_hardware/RvrSystemHardware`、`mock` → `mock_components/GenericSystem`、`gazebo` → `gz_ros2_control/GazeboSimSystem`、`isaac` → `topic_based_ros2_control/TopicBasedSystem`；其他值會報錯 |
 | `prefix` | 空字串 | 所有連結與關節的名稱前綴 |
-| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`、`wheel_radius`、`wheel_separation` |
+| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`、`wheel_radius`、`wheel_separation`、`front_reversed`（RVR 的哪一端是前方，預設 `false`） |
 | `ticks_per_revolution`、`wheel_radius` | 取自校正檔 | 覆寫值 |
 | `port` | `/dev/ttyTHS1` | 序列埠裝置（`real`） |
 | `io_thread_priority` | `60` | 序列 I/O 執行緒的 SCHED_FIFO 優先權（`real`）；0 表示停用 |

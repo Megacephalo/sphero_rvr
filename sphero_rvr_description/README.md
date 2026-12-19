@@ -51,7 +51,7 @@ ros2 launch sphero_rvr_description display.launch.py model:=platform  # RVR + ho
 |---|---|---|
 | `hardware` | `real` | `real` → `sphero_rvr_hardware/RvrSystemHardware`, `mock` → `mock_components/GenericSystem`, `gazebo` → `gz_ros2_control/GazeboSimSystem`, `isaac` → `topic_based_ros2_control/TopicBasedSystem`; anything else fails |
 | `prefix` | empty | prefix for every link and joint |
-| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation` |
+| `calibration_file` | `config/calibration.yaml` | `ticks_per_revolution`, `wheel_radius`, `wheel_separation`, `front_reversed` (which end of the RVR is the front; default `false`) |
 | `ticks_per_revolution`, `wheel_radius` | from the calibration file | overrides |
 | `port` | `/dev/ttyTHS1` | serial device (`real`) |
 | `io_thread_priority` | `60` | SCHED_FIFO priority of the serial I/O thread (`real`); 0 disables |

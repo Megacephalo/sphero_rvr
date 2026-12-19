@@ -108,6 +108,17 @@ def test_calibrated_values_can_be_overridden():
     assert params['ticks_per_revolution'] == '1234'
 
 
+def test_the_camera_end_is_the_front_of_the_real_robot(tmp_path):
+    def front_reversed(**args):
+        block = ros2_control(model(hardware='real', **args))
+        return block.find("hardware/param[@name='front_reversed']").text
+
+    assert front_reversed() == 'true'
+    plain = tmp_path / 'calibration.yaml'
+    plain.write_text('ticks_per_revolution: 1610.6\nwheel_radius: 0.033\nwheel_separation: 0.18\n')
+    assert front_reversed(calibration_file=plain) == 'false'
+
+
 def test_driven_joints_carry_their_side():
     block = ros2_control(model())
     sides = {j.get('name'): j.find("param[@name='side']").text for j in block.findall('joint')}
