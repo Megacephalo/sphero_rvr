@@ -33,8 +33,15 @@ A direction SHALL stay active for 0.6 s after its first key press and, once the 
 - **THEN** the commanded velocity is zero from 0.6 s after the press
 
 #### Scenario: Stop key
-- **WHEN** Space is pressed while a direction is active
+- **WHEN** S or Space is pressed while a direction is active
 - **THEN** the commanded velocity is zero immediately
+
+### Requirement: Direction keys
+W or up SHALL command forward, X or down backward, A or left a left turn and D or right a right turn.
+
+#### Scenario: Backward key
+- **WHEN** driving is unlocked and X is pressed
+- **THEN** the commanded forward velocity is negative
 
 ### Requirement: Limited speed
 The commanded speed SHALL start at 0.2 m/s and 1.0 rad/s, and SHALL never exceed the configured

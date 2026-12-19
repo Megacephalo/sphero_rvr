@@ -25,13 +25,13 @@ ESCAPE = 27
 
 _KEYS = {
     ord('w'): Direction(1, 0), curses.KEY_UP: Direction(1, 0),
-    ord('s'): Direction(-1, 0), curses.KEY_DOWN: Direction(-1, 0),
+    ord('x'): Direction(-1, 0), curses.KEY_DOWN: Direction(-1, 0),
     ord('a'): Direction(0, 1), curses.KEY_LEFT: Direction(0, 1),
     ord('d'): Direction(0, -1), curses.KEY_RIGHT: Direction(0, -1),
     ord('q'): Direction(1, 1), ord('e'): Direction(1, -1),
     # Backwards the yaw sign flips, so that the robot moves towards the side of the key.
     ord('z'): Direction(-1, -1), ord('c'): Direction(-1, 1),
-    ord(' '): Action.STOP,
+    ord('s'): Action.STOP, ord(' '): Action.STOP,
     ord('\n'): Action.TOGGLE_LOCK, ord('\r'): Action.TOGGLE_LOCK,
     curses.KEY_ENTER: Action.TOGGLE_LOCK,
     ord('+'): Action.FASTER, ord('='): Action.FASTER,

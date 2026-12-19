@@ -65,6 +65,12 @@ def test_speed_settings_and_keys_are_listed():
         assert fragment in lines
 
 
+def test_key_help_names_the_stop_and_backward_keys():
+    lines = joined(text())
+    assert 'S or Space stop' in lines
+    assert 'W/X or up/down' in lines
+
+
 def test_fits_a_standard_terminal():
     lines = text(problem='x' * 40, lock_reason='y' * 40, pose=Pose(-12.34, -12.34, -3.1),
                  command=Velocity(-0.5, -2.0), measured=Velocity(-0.5, -2.0))

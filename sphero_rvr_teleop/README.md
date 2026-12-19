@@ -33,10 +33,10 @@ ros2 run sphero_rvr_teleop teleop --ros-args -p linear_speed:=0.1 -p max_linear_
 | Key | Action |
 |---|---|
 | Enter | enable driving, or lock it again |
-| W / S, up / down | forward / backward |
+| W / X, up / down | forward / backward |
 | A / D, left / right | turn left / right |
 | Q / E, Z / C | forward left / right, back to the left / right |
-| Space | stop |
+| S, Space | stop |
 | `+` / `-` | faster / slower |
 | Esc, Ctrl+C | stop and quit |
 

@@ -35,12 +35,12 @@ class State(NamedTuple):
 
 
 KEYS = (
-    '   Q W E      forward, W/S or up/down',
-    '   A S D      turn, A/D or left/right',
-    '   Z   C      back to the left / right',
+    '   Q W E      forward / backward, W/X or up/down',
+    '   A S D      turn, A/D or left/right; S stops',
+    '   Z X C      Z/C back to the left / right',
     '',
     '   Hold a key to keep moving, release it to stop.',
-    '   Space stop    +/- speed    Enter lock/unlock    Esc quit',
+    '   S or Space stop    +/- speed    Enter lock/unlock    Esc quit',
 )
 
 

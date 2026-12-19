@@ -32,10 +32,10 @@ ros2 run sphero_rvr_teleop teleop --ros-args -p linear_speed:=0.1 -p max_linear_
 | 按鍵 | 動作 |
 |---|---|
 | Enter | 啟用操控，或重新鎖定 |
-| W / S、上 / 下 | 前進 / 後退 |
+| W / X、上 / 下 | 前進 / 後退 |
 | A / D、左 / 右 | 左轉 / 右轉 |
 | Q / E、Z / C | 左前 / 右前、左後 / 右後 |
-| 空白鍵 | 停止 |
+| S、空白鍵 | 停止 |
 | `+` / `-` | 加速 / 減速 |
 | Esc、Ctrl+C | 停止並離開 |
 
