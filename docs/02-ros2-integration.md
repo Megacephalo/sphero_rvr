@@ -237,7 +237,7 @@ sequenceDiagram
 | `model/inertials.xacro` | `box_inertial`、`wheel_inertial` 等巨集 |
 | `model/materials.urdf` | 材質 |
 | `model/housing.urdf.xacro` | 感測器外殼 |
-| `model/whole_model.urdf.xacro` | 完整平台：RVR + 外殼 + ZED 2i（需要 `zed2i_ros2_description`） |
+| `model/whole_model.urdf.xacro` | 完整平台：RVR + 外殼 + ZED 2i（相機模型取自 `zed_wrapper` 的 `zed_camera` 巨集） |
 | `config/calibration.yaml` | **共用校正檔**：同時供 URDF 與控制器使用 |
 | `launch/display.launch.py` | 在 RViz 顯示模型 |
 | `rviz/display.rviz` | RViz 設定 |
@@ -267,7 +267,7 @@ flowchart TB
     BASE -->|"continuous · (0.059, −0.09, 0.03)<br/>軸 +y · 驅動關節"| RW["right_wheel_link"]
     BASE -->|"continuous · (−0.059, −0.09, 0.03)<br/>mimic right_wheel_joint"| RRW["rear_right_wheel_link"]
     BASE -.->|"fixed · whole_model 才有"| HOUS["housing_link"]
-    BASE -.->|"fixed · (0.08, 0, 0.142)<br/>whole_model 才有"| ZED["zed2i_base_link<br/>（ZED 2i 子樹）"]
+    BASE -.->|"fixed · (0.08, 0, 0.142)<br/>whole_model 才有"| ZED["zed2i_camera_link<br/>（ZED 2i 子樹）"]
 ```
 
 - 關節軸是 +y，正向旋轉會讓機器人往 +x（前方）移動，測試 `test_positive_rotation_drives_forward` 會檢查這一點。

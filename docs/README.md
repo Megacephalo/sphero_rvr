@@ -1,10 +1,10 @@
 # Sphero RVR / RVR+ 技術文件
 
-本文是 `sphero_rvr` 軟體堆疊技術文件的主文章（繁體中文），涵蓋整個 ROS 2 工作區中與 Sphero RVR+ 相關的程式碼與函式庫：C++ 驅動程式（`sphero_rvr_core`、`sphero_rvr_hardware`）、機器人模型與啟動設定（`sphero_rvr_description`、`sphero_rvr_bringup`）、量測工具 `rvr_characterise`，以及相關套件 `zed2i_ros2_description`（選用）與 `sphero_rvr_ros2`（舊版，即將退役）。
+本文是 `sphero_rvr` 軟體堆疊技術文件的主文章（繁體中文），涵蓋整個 ROS 2 工作區中與 Sphero RVR+ 相關的程式碼與函式庫：C++ 驅動程式（`sphero_rvr_core`、`sphero_rvr_hardware`）、機器人模型與啟動設定（`sphero_rvr_description`、`sphero_rvr_bringup`）、筆電用的操控程式（`sphero_rvr_teleop`）、量測工具 `rvr_characterise`，以及相關套件 `zed-ros2-wrapper`（選用）與 `sphero_rvr_ros2`（舊版，即將退役）。
 
 本文說明整體架構、資料流、安全機制與專案狀態；各元件的細節放在文末「延伸閱讀」列出的四篇補充文章。圖表以 [Mermaid](https://mermaid.js.org/) 撰寫，GitHub 與 VS Code（安裝 Mermaid 擴充套件後）都能直接顯示。
 
-> **文件版本基準：** 2026-11-29，`main` commit `9a3fccd`。OpenSpec 變更 `add-ros2-control-rvr-driver` 進度 67/72（剩下的是實地驗證 9.2–9.6），`retire-sphero-rvr-ros2` 進度 0/6。
+> **文件版本基準：** 2026-12-19，`main` commit `8414a1a`。OpenSpec 變更 `add-ros2-control-rvr-driver` 進度 67/72（剩下的是實地驗證 9.2–9.6），其他變更的進度見「進行中的變更」。
 
 ## 系統總覽
 
@@ -39,7 +39,7 @@ flowchart LR
     UART <--> ST
     ST --- MOT
     ST --- IMU
-    LAPTOP <-.->|"Wi-Fi · ROS 2 DDS · NTP"| Host
+    LAPTOP <-.->|"Wi-Fi · ROS 2（Zenoh） · NTP"| Host
 ```
 
 | 項目 | 數值 |
@@ -67,7 +67,7 @@ flowchart TB
         R2C["ros2_control / ros2_controllers<br/>diff_drive_controller 等"]
         RL["robot_localization<br/>ekf_node"]
     end
-    ZED["zed2i_ros2_description<br/>（選用）"]
+    ZED["zed_wrapper（zed-ros2-wrapper）<br/>（選用）"]
 
     BRINGUP --> DESC
     BRINGUP --> R2C
@@ -83,7 +83,8 @@ flowchart TB
 | `sphero_rvr_core` | C++17 | MIT | 協定編解碼、POSIX 序列傳輸、請求／回應配對、串流解碼、背景 I/O 執行緒。**只用 ament_cmake 建置與匯出，沒有 ROS 執行期依賴。** |
 | `sphero_rvr_hardware` | C++17 | MIT | `hardware_interface::SystemInterface` 外掛：把 tick 換算成關節位置／速度，把關節速度指令換算成 m/s |
 | `sphero_rvr_description` | xacro / Python | GPLv3 | 機器人模型、`ros2_control` 區塊（四種後端）、共用校正檔 `config/calibration.yaml` |
-| `sphero_rvr_bringup` | Python / YAML | MIT | `rvr.launch.py`、控制器與 EKF 設定、`rvr_characterise` 量測／校正工具、chrony 設定腳本 |
+| `sphero_rvr_bringup` | Python / YAML | MIT | `rvr.launch.py`、控制器與 EKF 設定、`rvr_characterise` 量測／校正工具、chrony 與 Zenoh 設定腳本 |
+| `sphero_rvr_teleop` | Python | MIT | 在筆電終端機執行的操控程式：按住按鍵才會行駛，啟動時為鎖定狀態；發布 `TwistStamped` 至 `/cmd_vel` |
 
 ### 端到端資料流
 
@@ -166,6 +167,9 @@ flowchart LR
 | 變更 | 能力（capability） | 進度 |
 |---|---|---|
 | `add-ros2-control-rvr-driver` | `rvr-serial-protocol`、`rvr-serial-transport`、`rvr-client`、`rvr-hardware-interface`、`rvr-robot-description`、`rvr-bringup`、`rvr-odometry-validation` | 67/72 |
+| `adopt-rmw-zenoh` | `rvr-middleware` | 16/17 |
+| `stamp-velocity-commands` | `rvr-bringup` | 5/6 |
+| `add-teleop-tui` | `rvr-teleop` | 8/8 |
 | `retire-sphero-rvr-ros2` | `legacy-driver-retirement` | 0/6 |
 
 `add-ros2-control-rvr-driver` 剩下的任務（都需要把機器人放在地面上）：
@@ -224,4 +228,5 @@ flowchart LR
 
 | 日期 | 版本基準 | 變更 |
 |---|---|---|
+| 2026-12-19 | `8414a1a` | 改用 Zenoh 與相同的 `ROS_DOMAIN_ID`；ZED 2i 模型改取自 `zed_wrapper`；加入 `sphero_rvr_teleop` |
 | 2026-11-29 | `9a3fccd` | 初版：1 篇主文章與 4 篇補充文章，涵蓋 core、hardware、description、bringup、量測工具、測試、部署與舊版套件 |

@@ -10,22 +10,26 @@
 
 ```mermaid
 flowchart LR
-    subgraph LAPTOP["開發筆電（x86_64，Humble）<br/>10.42.50.1 · ROS_DOMAIN_ID=0"]
-        DEV["編輯 · 單元測試 · OpenSpec<br/>RViz · teleop"]
+    subgraph LAPTOP["開發筆電（x86_64，Humble）<br/>10.42.50.1 · ROS_DOMAIN_ID=10"]
+        DEV["編輯 · 單元測試 · OpenSpec<br/>RViz · sphero_rvr_teleop"]
+        ZL["Zenoh 路由器<br/>rmw-zenohd（systemd）"]
         NTPS["chrony 伺服器<br/>local stratum 10"]
     end
-    subgraph ORIN["Jetson Orin 開發套件（arm64，JetPack R36.3）<br/>orin-sphero-wifi · ROS_DOMAIN_ID=10"]
+    subgraph ORIN["Jetson Orin 開發套件（arm64，L4T R36.5.2）<br/>orin-sphero-wifi · ROS_DOMAIN_ID=10"]
         STACK["rvr.launch.py hardware:=real"]
+        ZO["Zenoh 路由器<br/>rmw-zenohd（systemd）"]
         NTPC["chrony 用戶端"]
         TTY["/dev/ttyTHS1"]
     end
     RVR(("Sphero RVR+"))
-    DEV <-->|"Wi-Fi 10.42.50.0/24"| STACK
+    DEV <--> ZL
+    ZL -->|"Wi-Fi 10.42.50.0/24<br/>TCP 7447"| ZO
+    ZO <--> STACK
     NTPS -->|"NTP"| NTPC
     STACK --- TTY --- RVR
 ```
 
-> **注意：** 兩台機器的 `ROS_DOMAIN_ID` 目前不同（筆電 0、開發套件 10）。要從筆電看到機器人的話題，請先讓兩邊的值一致。
+> **注意：** 兩台機器都使用 `ROS_DOMAIN_ID=10` 與 `RMW_IMPLEMENTATION=rmw_zenoh_cpp`，而且兩邊的路由器相連。在筆電的 domain 10 上發布 `/cmd_vel` 的測試會驅動真正的機器人，所以執行測試時請改用其他 domain。
 
 ### 安裝與建置
 
@@ -38,6 +42,18 @@ rosdep install --from-paths src/sphero_rvr --ignore-src -y
 colcon build --packages-up-to sphero_rvr_bringup
 source install/setup.bash
 ```
+
+### 中介軟體（Zenoh）
+
+每台主機各以 systemd 服務 `rmw-zenohd` 執行一個路由器，筆電的路由器透過 TCP 連到機器人。兩台主機的 `ros-humble-*` 版本必須相同。
+
+```bash
+sudo sphero_rvr_bringup/scripts/setup_zenoh.sh robot                  # 機器人
+sudo sphero_rvr_bringup/scripts/setup_zenoh.sh laptop 10.42.50.10     # 筆電（機器人位址）
+sphero_rvr_bringup/scripts/setup_zenoh.sh --print-env                 # 加入兩台主機 shell 設定的環境變數
+```
+
+版本檢查、升級與還原步驟見 [`sphero_rvr_bringup` 的 README](../sphero_rvr_bringup/README.zh-TW.md)。
 
 ### UART 準備
 
@@ -139,11 +155,13 @@ sphero_rvr_bringup/scripts/setup_chrony.sh --print client 10.42.50.1   # 只印�
 ### 日常操作
 
 ```bash
-ros2 launch sphero_rvr_bringup rvr.launch.py                       # 實機（會依 /cmd_vel 移動）
-ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock        # 不需要硬體
+ros2 launch sphero_rvr_bringup rvr.launch.py                       # 實機（會依 /cmd_vel 移動）與 ZED 2i
+ros2 launch sphero_rvr_bringup rvr.launch.py use_camera:=false     # 不啟動相機
+ros2 launch sphero_rvr_bringup rvr.launch.py hardware:=mock use_camera:=false   # 不需要硬體
 ros2 launch sphero_rvr_bringup rvr.launch.py use_ekf:=false        # diff_drive 發布 odom TF
 ros2 launch sphero_rvr_bringup rvr.launch.py port:=/dev/ttyUSB0
 ros2 launch sphero_rvr_description display.launch.py model:=platform   # RVR + 外殼 + ZED 2i
+ros2 run sphero_rvr_teleop teleop                                  # 在筆電上操控機器人
 ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -p stamped:=true -p frame_id:=base_link
 ```
 
@@ -170,7 +188,10 @@ ros2 run tf2_tools view_frames
 | `RVR reported a motor fault; stopping` | 馬達故障（會鎖存） | 檢查機構與電池；需要重新啟動才會清除 |
 | `RVR motor N stalled`（WARN） | 履帶卡住 | 移除障礙物；這只是警告 |
 | `could not give the serial I/O thread SCHED_FIFO priority` | 沒有 rtprio 權限 | 見上方「即時排程」 |
-| 從筆電看不到話題 | `ROS_DOMAIN_ID` 不一致 | 讓兩邊的值一致 |
+| 從筆電看不到話題 | `ROS_DOMAIN_ID` 不一致 | 讓兩邊的值一致（預設為 10） |
+| 節點能啟動，但彼此找不到 | 本機的 Zenoh 路由器沒有執行 | `systemctl status rmw-zenohd` |
+| 只看得到一部分節點 | FastDDS 與 Zenoh 混用 | 讓每個行程的 `RMW_IMPLEMENTATION` 一致，再執行 `ros2 daemon stop` |
+| 兩台主機之間的通訊異常 | ROS 套件版本不同 | 用 `check_ros_versions.sh` 比對兩台主機的版本 |
 | `odom→base_link` 跳動、出現兩個發布者 | 手動啟動了第二個 EKF，或 `enable_odom_tf` 被覆寫 | 只透過 `use_ekf` 控制 |
 
 ## 二、舊版驅動、相關套件與授權
@@ -241,18 +262,19 @@ flowchart LR
 
 在退役完成之前，舊套件仍然可以建置，可以作為回退方案；但兩者**不能同時執行**，因為它們會搶同一個 UART。
 
-### `zed2i_ros2_description`（選用）
+### `zed-ros2-wrapper`（選用）
 
-- 位置：`ros2_ws/src/zed2i_ros2_description`，需要另外 clone 到工作區：`git clone https://github.com/Megacephalo/zed2i_ros2_description.git`。
-- 內容：從官方 `zed-ros2-wrapper` 擷取出的 ZED 2i 模型（`model/zed2i_urdf.xacro`），只供 `robot_state_publisher` 使用。
-- 只有 `sphero_rvr_description/model/whole_model.urdf.xacro`（`display.launch.py model:=platform`）會用到它。根節點是 `<camera_name>_base_link`，以固定關節 `zed_2i_joint` 掛在 `base_link` 上的 `(0.08, 0, 0.142)`。
-- 它不在 rosdep 中，所以 `rosdep install` 不會自動安裝；只用 `sphero_rvr.urdf.xacro`（RVR 本體）時不需要它。
+- 位置：`ros2_ws/src/zed-ros2-wrapper`，用 `vcs import src < src/sphero_rvr/sphero_rvr.repos` 匯入工作區。需要 ZED SDK 與 CUDA。
+- `sphero_rvr_description/model/whole_model.urdf.xacro`（`display.launch.py model:=platform`，以及 `use_camera` 為 `true` 時的 `rvr.launch.py`）使用其中 `zed_wrapper` 的 `zed_camera` 巨集。根節點是 `zed2i_camera_link`（相機底部的螺絲孔），以固定關節 `zed_2i_joint` 掛在 `base_link` 上的 `(0.08, 0, 0.142)`。這樣模型中的連結名稱就和 `zed_wrapper` 查詢的名稱一致。
+- `rvr.launch.py` 預設會啟動相機（`use_camera:=true`）。相機位於機器人模型中，所以 `zed_wrapper` 不發布 TF；沒有安裝它時，請加上 `use_camera:=false`。
+- 它不在 rosdep 中，所以 `rosdep install` 不會自動安裝；只用 `sphero_rvr.urdf.xacro`（RVR 本體，`use_camera:=false`）時不需要它。
+- 先前使用的 `zed2i_ros2_description` 已經不再需要。
 
 ### 工作區中的其他套件
 
 | 套件 | 與本專案的關係 |
 |---|---|
-| `zed-ros2-wrapper` | StereoLabs 官方 ZED ROS 2 驅動，提供相機影像與深度，是平台上的感測器來源 |
+| `zed-ros2-wrapper` | StereoLabs 官方 ZED ROS 2 驅動，提供相機影像與深度，是平台上的感測器來源；平台模型的 ZED 2i 也取自這裡（見上一節） |
 | `orbis_slam` | 另一個專案（有自己的 OpenSpec 與 README），使用 ZED 進行 SLAM。它是 `/odometry/filtered` 與 TF 的潛在下游使用者；更改框架名稱時，要一併檢查它的設定 |
 | `log/` | colcon 測試紀錄（`COLCON_IGNORE`） |
 
@@ -260,7 +282,7 @@ flowchart LR
 
 | 套件 | 授權 | 原因 |
 |---|---|---|
-| `sphero_rvr_core`、`sphero_rvr_hardware`、`sphero_rvr_bringup` | MIT | 沿用 Sphero 唯一的開源 RVR SDK（`sphero-sdk-microbit-makecode`）的授權 |
+| `sphero_rvr_core`、`sphero_rvr_hardware`、`sphero_rvr_bringup`、`sphero_rvr_teleop` | MIT | 沿用 Sphero 唯一的開源 RVR SDK（`sphero-sdk-microbit-makecode`）的授權 |
 | `sphero_rvr_description` | GPLv3 | 衍生自 UIBK 的 GPLv3 模型 `ros-sphero-rvr` |
 
 - Sphero 的 Python、Node 與 Arduino SDK 都是專有授權：**不能複製 SDK 程式碼，也不能 import 或依賴它**（`test_tool_never_imports_the_sphero_sdk` 會檢查這一點）。
