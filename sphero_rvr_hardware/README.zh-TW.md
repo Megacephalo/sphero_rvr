@@ -32,6 +32,7 @@ cd ~/ros2_ws && colcon build --packages-up-to sphero_rvr_hardware
 | `max_wheel_speed` | `1.5` | m/s 上限 |
 | `stale_data_timeout_ms` | `200` | 編碼器資料超過此時間未更新，或連線後超過此時間仍未收到第一筆資料時，`read()` 失敗 |
 | `io_thread_priority` | `0` | 序列 I/O 執行緒的 SCHED_FIFO 優先權（1–99）；機器人描述對實機設定為 60。需要 `rtprio` 限制允許；若被拒絕，會記錄警告並改用一般排程 |
+| `front_reversed` | `false` | 機器人的前方是 RVR 本身的後方時（例如相機朝向那一側）設為 `true`：左右履帶互換並反向（指令與編碼器皆同），IMU 軸旋轉 180° |
 | `imu_yaw_offset` | `-1.5708` | 弧度，RVR IMU 軸（x 向右、y 向前）轉換到 base 座標系的旋轉角 |
 
 兩個關節都需要 `<param name="side">left|right</param>`、`velocity` 指令介面，以及

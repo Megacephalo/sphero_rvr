@@ -117,6 +117,13 @@ HardwareInfo info(bool with_imu = true)
   return hw;
 }
 
+HardwareInfo front_reversed_info()
+{
+  HardwareInfo hw = info();
+  hw.hardware_parameters["front_reversed"] = "true";
+  return hw;
+}
+
 sphero_rvr_core::TimedTicks ticks(int32_t l, int32_t r, TimePoint t)
 {
   return sphero_rvr_core::TimedTicks{{l, r}, t};
@@ -434,6 +441,61 @@ TEST_F(HardwareTest, ImuIsConvertedToSiUnitsInTheBaseFrame)
   const double y = state_value("imu/orientation.y");
   const double z = state_value("imu/orientation.z");
   EXPECT_NEAR(w * w + x * x + y * y + z * z, 1.0, 1e-9);
+}
+
+TEST_F(HardwareTest, FrontReversedDrivesTheOtherTrackBackwards)
+{
+  bring_up(front_reversed_info());
+  state->snapshot.latest = ticks(0, 0, state->now);
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  command("left_wheel_joint/velocity", 10.0);
+  command("right_wheel_joint/velocity", 5.0);
+  ASSERT_EQ(write(), return_type::OK);
+  ASSERT_FALSE(state->drives.empty());
+  // Seen from the other end, the robot's left track is the RVR's right one, turning backwards.
+  EXPECT_NEAR(state->drives.back().first, -0.165, 1e-6);
+  EXPECT_NEAR(state->drives.back().second, -0.33, 1e-6);
+}
+
+TEST_F(HardwareTest, FrontReversedEncodersAgreeWithTheCommands)
+{
+  bring_up(front_reversed_info());
+  state->snapshot.latest = ticks(100, 100, state->now);
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  state->snapshot.previous = state->snapshot.latest;
+  state->snapshot.latest = ticks(90, 59, state->now + milliseconds(41));  // -10, -41
+  state->snapshot.encoder_samples = 2;
+  state->now += milliseconds(41);
+  ASSERT_EQ(read(), return_type::OK);
+  EXPECT_NEAR(state_value("left_wheel_joint/position"), 41 * 2 * kPi / 1000, 1e-9);
+  EXPECT_NEAR(state_value("right_wheel_joint/position"), 10 * 2 * kPi / 1000, 1e-9);
+  EXPECT_NEAR(state_value("left_wheel_joint/velocity"), 2 * kPi, 1e-9);
+  EXPECT_NEAR(state_value("right_wheel_joint/velocity"), 2 * kPi * 10 / 41, 1e-9);
+}
+
+TEST_F(HardwareTest, FrontReversedTurnsTheImuAxesButKeepsTheYawRate)
+{
+  bring_up(front_reversed_info());
+  state->snapshot.latest = ticks(0, 0, state->now);
+  ASSERT_EQ(hw.on_activate(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  sphero_rvr_core::streams::ImuData imu;
+  imu.quaternion = {1.0, 0.0, 0.0, 0.0};
+  imu.gyro_dps = {0.0, 0.0, 90.0};
+  imu.accel_g = {0.5, 1.0, 1.0};
+  state->snapshot.imu = sphero_rvr_core::TimedImu{imu, state->now};
+  ASSERT_EQ(read(), return_type::OK);
+  EXPECT_NEAR(state_value("imu/angular_velocity.z"), kPi / 2, 1e-9);
+  // RVR +y maps to base -x; RVR +x maps to base +y.
+  EXPECT_NEAR(state_value("imu/linear_acceleration.x"), -9.80665, 1e-9);
+  EXPECT_NEAR(state_value("imu/linear_acceleration.y"), 0.5 * 9.80665, 1e-9);
+  EXPECT_NEAR(state_value("imu/linear_acceleration.z"), 9.80665, 1e-9);
+}
+
+TEST_F(HardwareTest, InvalidFrontReversedFailsInit)
+{
+  HardwareInfo hi = info();
+  hi.hardware_parameters["front_reversed"] = "maybe";
+  EXPECT_EQ(hw.on_init(hi), CallbackReturn::ERROR);
 }
 
 TEST_F(HardwareTest, IoThreadPriorityIsPassedToTheDevice)

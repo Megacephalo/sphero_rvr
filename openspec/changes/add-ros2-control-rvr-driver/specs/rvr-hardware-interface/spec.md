@@ -14,7 +14,7 @@ The plugin SHALL read the following `<hardware>` parameters from the URDF: `port
 (default `/dev/ttyTHS1`), `baud_rate` (default 115200), `ticks_per_revolution` (required, no
 default), `wheel_radius` (m, required), `stream_period_ms` (default 33),
 `command_timeout_ms` (default 250), `max_wheel_speed` (m/s, default 1.5),
-`stale_data_timeout_ms` (default 200). Missing required or out-of-range parameters SHALL make
+`stale_data_timeout_ms` (default 200), `front_reversed` (`true` or `false`, default `false`). Missing required or out-of-range parameters SHALL make
 `on_init` return `ERROR` with a message naming the parameter.
 
 #### Scenario: Missing ticks_per_revolution
@@ -24,6 +24,19 @@ default), `wheel_radius` (m, required), `stream_period_ms` (default 33),
 #### Scenario: Defaults applied
 - **WHEN** only the required parameters are provided
 - **THEN** the plugin uses `/dev/ttyTHS1`, 115200 baud, 33 ms streaming, 250 ms command timeout
+
+### Requirement: Selectable front
+When `front_reversed` is `true`, the robot's front SHALL be the RVR's own rear: the plugin SHALL
+swap and negate the left and right tracks in both the commands and the encoder states, and SHALL
+turn the IMU axes by 180° about z.
+
+#### Scenario: Forward command with a reversed front
+- **WHEN** `front_reversed` is `true` and both joints are commanded 10 rad/s at `wheel_radius` 0.033 m
+- **THEN** both RVR tracks are commanded -0.33 m/s, and the joint positions increase as the RVR counts down
+
+#### Scenario: Turning with a reversed front
+- **WHEN** `front_reversed` is `true` and the robot turns left
+- **THEN** the reported yaw rate is positive, as without `front_reversed`
 
 ### Requirement: Joint and sensor interfaces
 The plugin SHALL require exactly two joints in its `<ros2_control>` block, one per side, each

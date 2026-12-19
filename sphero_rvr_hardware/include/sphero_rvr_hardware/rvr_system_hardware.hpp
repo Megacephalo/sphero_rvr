@@ -49,6 +49,10 @@ private:
   static constexpr std::size_t kRight = 1;
 
   void stop();
+  /// Ticks turned by the left and the right track between two samples, positive forwards.
+  std::array<int64_t, 2> track_deltas(
+    const sphero_rvr_core::streams::EncoderTicks & from,
+    const sphero_rvr_core::streams::EncoderTicks & to) const;
   void update_imu(const sphero_rvr_core::streams::ImuData & imu);
 
   DeviceFactory factory_;
@@ -56,6 +60,7 @@ private:
   double ticks_per_revolution_ = 0.0;
   double wheel_radius_ = 0.0;
   double imu_yaw_offset_ = 0.0;
+  bool front_reversed_ = false;  ///< the robot's front is the RVR's rear
   std::chrono::milliseconds stale_timeout_{200};
   sphero_rvr_core::TimePoint connected_at_{};  ///< the first sample is due within stale_timeout_
 

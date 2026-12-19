@@ -45,6 +45,20 @@ std::optional<double> number(
   return std::nullopt;
 }
 
+/// Read a true/false hardware parameter; nullopt (and an error log) for anything else.
+std::optional<bool> boolean(
+  const std::unordered_map<std::string, std::string> & params, const std::string & name,
+  bool fallback)
+{
+  const auto it = params.find(name);
+  if (it == params.end()) {return fallback;}
+  if (it->second == "true") {return true;}
+  if (it->second == "false") {return false;}
+  RCLCPP_ERROR(logger(), "hardware parameter '%s' must be true or false, got '%s'", name.c_str(),
+    it->second.c_str());
+  return std::nullopt;
+}
+
 bool has_interfaces(
   const hardware_interface::ComponentInfo & joint)
 {
@@ -80,14 +94,16 @@ RvrSystemHardware::CallbackReturn RvrSystemHardware::on_init(
   const auto yaw = number(p, "imu_yaw_offset", -kPi / 2, any);
   const auto io_priority = number(p, "io_thread_priority", 0.0,
       [](double v) {return v >= 0 && v <= 99 && v == std::floor(v);});
+  const auto front_reversed = boolean(p, "front_reversed", false);
   if (!tpr || !radius || !baud || !period || !timeout || !speed || !stale || !yaw ||
-    !io_priority)
+    !io_priority || !front_reversed)
   {
     return CallbackReturn::ERROR;
   }
   ticks_per_revolution_ = *tpr;
   wheel_radius_ = *radius;
-  imu_yaw_offset_ = *yaw;
+  front_reversed_ = *front_reversed;
+  imu_yaw_offset_ = *yaw + (front_reversed_ ? kPi : 0.0);
   stale_timeout_ = std::chrono::milliseconds(static_cast<int64_t>(*stale));
   params_.baud_rate = static_cast<int>(*baud);
   params_.stream_period_ms = static_cast<int>(*period);
@@ -213,6 +229,16 @@ void RvrSystemHardware::stop()
   if (device_) {(void)device_->drive(0.0F, 0.0F);}
 }
 
+std::array<int64_t, 2> RvrSystemHardware::track_deltas(
+  const sphero_rvr_core::streams::EncoderTicks & from,
+  const sphero_rvr_core::streams::EncoderTicks & to) const
+{
+  const int64_t left = sphero_rvr_core::streams::tick_delta(from.left, to.left);
+  const int64_t right = sphero_rvr_core::streams::tick_delta(from.right, to.right);
+  if (front_reversed_) {return {-right, -left};}
+  return {left, right};
+}
+
 hardware_interface::return_type RvrSystemHardware::read(
   const rclcpp::Time &, const rclcpp::Duration &)
 {
@@ -244,19 +270,17 @@ hardware_interface::return_type RvrSystemHardware::read(
   const double rad_per_tick = 2.0 * kPi / ticks_per_revolution_;
   if (!last_ticks_) {last_ticks_ = snap.latest;}
   if (snap.latest->received != last_ticks_->received) {
-    accumulated_ticks_[kLeft] += sphero_rvr_core::streams::tick_delta(
-      last_ticks_->ticks.left, snap.latest->ticks.left);
-    accumulated_ticks_[kRight] += sphero_rvr_core::streams::tick_delta(
-      last_ticks_->ticks.right, snap.latest->ticks.right);
+    const auto moved = track_deltas(last_ticks_->ticks, snap.latest->ticks);
+    accumulated_ticks_[kLeft] += moved[kLeft];
+    accumulated_ticks_[kRight] += moved[kRight];
     last_ticks_ = snap.latest;
     if (snap.previous) {
       const double dt =
         std::chrono::duration<double>(snap.latest->received - snap.previous->received).count();
       if (dt > 0.0) {
-        velocity_[kLeft] = sphero_rvr_core::streams::tick_delta(
-          snap.previous->ticks.left, snap.latest->ticks.left) * rad_per_tick / dt;
-        velocity_[kRight] = sphero_rvr_core::streams::tick_delta(
-          snap.previous->ticks.right, snap.latest->ticks.right) * rad_per_tick / dt;
+        const auto recent = track_deltas(snap.previous->ticks, snap.latest->ticks);
+        velocity_[kLeft] = static_cast<double>(recent[kLeft]) * rad_per_tick / dt;
+        velocity_[kRight] = static_cast<double>(recent[kRight]) * rad_per_tick / dt;
       }
     }
   }
@@ -310,7 +334,8 @@ hardware_interface::return_type RvrSystemHardware::write(
       const double v = rad_s * wheel_radius_;
       return std::isfinite(v) ? static_cast<float>(v) : 0.0F;
     };
-  auto status = device_->drive(mps(command_[kLeft]), mps(command_[kRight]));
+  const float left = mps(command_[kLeft]), right = mps(command_[kRight]);
+  auto status = front_reversed_ ? device_->drive(-right, -left) : device_->drive(left, right);
   if (!status.ok()) {
     RCLCPP_ERROR(logger(), "drive command failed: %s", status.error().message.c_str());
     return hardware_interface::return_type::ERROR;
