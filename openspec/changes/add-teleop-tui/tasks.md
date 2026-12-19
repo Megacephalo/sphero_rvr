@@ -9,7 +9,7 @@ Every task starts with its failing test.
 
 ## 2. Program
 
-- [ ] 2.1 ROS node, curses screen and main loop; end-to-end test in a terminal against the mock robot
+- [x] 2.1 ROS node, curses screen and main loop; end-to-end test in a terminal against the mock robot
 - [ ] 2.2 Package READMEs and root READMEs in English and Traditional Chinese
 - [ ] 2.3 Full test suite passes
 

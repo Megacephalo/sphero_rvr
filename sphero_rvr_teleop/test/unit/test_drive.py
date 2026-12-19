@@ -149,3 +149,24 @@ def test_unlocking_clears_the_old_reason():
     drive.press(Action.TOGGLE_LOCK, 1.0, HEALTHY)
     assert not drive.locked
     assert drive.lock_reason is None
+
+
+@pytest.mark.parametrize('repeats', [30, 31])
+def test_holding_enter_never_ends_unlocked(repeats):
+    drive = Drive(Speed())
+    for now in [0.0] + [0.5 + i * REPEAT for i in range(repeats)]:
+        drive.press(Action.TOGGLE_LOCK, now, HEALTHY)
+    assert drive.locked
+
+
+def test_locking_is_never_delayed():
+    drive = unlocked(now=1.0)
+    drive.press(Action.TOGGLE_LOCK, 1.1, HEALTHY)
+    assert drive.locked
+
+
+def test_unlocking_again_works_after_a_short_pause():
+    drive = unlocked(now=1.0)
+    drive.press(Action.TOGGLE_LOCK, 2.0, HEALTHY)
+    drive.press(Action.TOGGLE_LOCK, 2.7, HEALTHY)
+    assert not drive.locked

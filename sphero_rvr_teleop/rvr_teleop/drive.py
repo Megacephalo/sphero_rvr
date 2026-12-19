@@ -14,6 +14,7 @@ from rvr_teleop.keymap import Action, Direction
 FIRST_HOLD = 0.6   # bridges the desktop's delay before a held key starts to repeat
 REPEAT_HOLD = 0.2  # between repeats, so also the time to stop after the release
 STOP_BURST = 0.3   # keep sending zeros this long after locking
+UNLOCK_PAUSE = 0.6  # Enter must rest this long before it unlocks, so holding it never does
 
 
 class Velocity(NamedTuple):
@@ -34,6 +35,7 @@ class Drive:
         self._direction = None
         self._active_until = -math.inf
         self._stop_until = -math.inf
+        self._last_toggle = -math.inf
 
     def press(self, action, now, problem):
         if isinstance(action, Direction):
@@ -72,8 +74,12 @@ class Drive:
         self._direction = direction
 
     def _toggle_lock(self, now, problem):
+        repeats = now - self._last_toggle < UNLOCK_PAUSE
+        self._last_toggle = now
         if not self.locked:
             self._lock(now, None)
+            return
+        if repeats:
             return
         self.lock_reason = problem
         if problem is None:

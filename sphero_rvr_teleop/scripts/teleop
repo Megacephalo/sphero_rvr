@@ -1,0 +1,8 @@
+#!/usr/bin/env python3
+"""Drive the Sphero RVR from a terminal."""
+
+import sys
+
+from rvr_teleop.main import main
+
+sys.exit(main())
